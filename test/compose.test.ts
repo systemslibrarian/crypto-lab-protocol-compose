@@ -66,7 +66,10 @@ describe('tamper detection', () => {
     const suite = await createSuite();
     const a = await sealEAndM(suite, MESSAGE);
     const b = await sealEAndM(suite, MESSAGE);
-    expect([...a.tag]).toEqual([...b.tag]); // identical plaintext -> identical tag
+    expect([...a.tag]).toEqual([...b.tag]);
+    const otherKey = await createSuite();
+    const c = await sealEAndM(otherKey, MESSAGE);
+    expect([...c.tag]).not.toEqual([...a.tag]);
   });
 
   it('EtM tag differs across sends (random IV, no equality leak)', async () => {

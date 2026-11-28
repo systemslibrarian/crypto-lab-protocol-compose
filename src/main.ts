@@ -73,16 +73,16 @@ app.innerHTML = `
         <h1 class="cl-hero-title">Protocol Composition</h1>
         <p class="cl-hero-sub">MtE · EtM · E&amp;M · AEAD</p>
         <p class="cl-hero-desc">
-          Seal messages under each way of combining AES-CBC, HMAC-SHA-256, and AES-GCM,
-          then watch padding-oracle, timing, and CRIME attacks break the unsafe orderings.
+          Compare three ways to combine AES-CBC with HMAC-SHA-256, then try AES-GCM.
+          Explore how authentication order and compression affect what a protocol reveals.
         </p>
       </div>
       <aside class="cl-hero-why" aria-label="Why it matters">
         <span class="cl-hero-why-label">WHY IT MATTERS</span>
         <p class="cl-hero-why-text">
-          Every primitive here is individually secure, yet the wrong composition
-          order sank real systems — padding oracles, Lucky Thirteen, and CRIME all
-          exploited it. Getting the order right is what modern TLS spent a decade fixing.
+          CBC padding oracles and Lucky Thirteen showed the risks of decrypting before
+          checking authenticity. CRIME exposed a different interaction: compression before encryption
+          leaked information through record lengths.
         </p>
       </aside>
     </header>
@@ -112,7 +112,7 @@ app.innerHTML = `
     </section>
 
     <section class="panel" aria-labelledby="ex1-title">
-      <h2 id="ex1-title">Exhibit 1 — The Four Orders, Side by Side</h2>
+      <h2 id="ex1-title">Exhibit 1 — Three CBC/HMAC Orders and AES-GCM</h2>
       <p class="note">
         Seal <strong>two</strong> messages under each composition and compare their outputs. Try it
         with <strong>different</strong> messages, then make them <strong>identical</strong>: anything
@@ -162,16 +162,16 @@ app.innerHTML = `
         </p>
       </article>
       <p class="takeaway">
-        Same three primitives every time — only the <strong>order</strong> changes. Yet when A and B
-        are identical, E&amp;M hands back the <strong>same tag</strong> (its tag is HMAC of the
-        plaintext, so equal messages leak), while EtM and AEAD stay different because a fresh random
-        IV/nonce feeds every tag. MtE, meanwhile, forces the receiver to decrypt before it can
+        The first three cards combine AES-CBC and HMAC-SHA-256 in different orders. The fourth uses
+        AES-GCM, a separate authenticated-encryption construction. With the same MAC key, identical
+        plaintexts in E&amp;M produce the <strong>same tag</strong>. The EtM and AES-GCM examples use
+        a fresh IV or nonce for each encryption. MtE, meanwhile, forces the receiver to decrypt before it can
         authenticate — the decrypt-first door Exhibit 2 walks through.
       </p>
     </section>
 
     <section class="panel spectrum" aria-labelledby="spectrum-title">
-      <h2 id="spectrum-title">You are here: the four orders as a spectrum</h2>
+      <h2 id="spectrum-title">The three composition orders and the AEAD alternative</h2>
       <p class="note">
         The next four exhibits each attack one of these compositions. Read them against this map so
         you can predict which order a given attack targets <em>before</em> you run it:
@@ -561,7 +561,7 @@ async function runExhibit1(
 
   const eamTagRepeats = toHex(eamA.tag) === toHex(eamB.tag);
   renderCardBody(document.querySelector('#ex1-eam'), `
-    <p class="attacker-view">Attacker sees: <code>iv + ciphertext + tag</code>. Tag = ${gloss('HMAC', 'a MAC built from a hash (here SHA-256): a keyed fingerprint over its input')}(plaintext) — equal plaintexts give the <em>same</em> tag.</p>
+    <p class="attacker-view">Attacker sees: <code>iv + ciphertext + tag</code>. Tag = ${gloss('HMAC', 'a MAC built from a hash (here SHA-256): a keyed fingerprint over its input')}(plaintext) — equal plaintexts under the same MAC key give the <em>same</em> tag.</p>
     ${repeatRow('tag', eamA.tag, eamB.tag)}
     ${eamTagRepeats
       ? badge('danger', 'identical tag → attacker learns A and B are the same message')
@@ -1283,7 +1283,7 @@ if (chkRun && chkAead && chkEtm && chkOrder && chkOutput) {
     } else if (order === 'eam') {
       kind = 'danger';
       verdict = 'Vulnerable — Encrypt-and-MAC';
-      reason = 'MACing the plaintext leaks message equality (Exhibit 1) and still forces decrypt-before-verify. Not recommended for new designs.';
+      reason = 'MACing the plaintext reveals repeated messages under the same MAC key (Exhibit 1) and still forces decrypt-before-verify. Not recommended for new designs.';
     } else {
       kind = 'danger';
       verdict = 'Vulnerable — MAC-then-Encrypt';
