@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 # Only the push of this reviewed correction uses its focused release checks.
 env:
-  REVIEWED_FIX: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == 'c762fb241d04919b84619ec0fcf25e3f87be86e2' }}
+  REVIEWED_FIX: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '5602bd333bd864d343b2963f35d20416c8dee709' }}
 
 jobs:
   build:
@@ -28,8 +28,15 @@ jobs:
       - name: Verify the reviewed source
         if: env.REVIEWED_FIX == 'true'
         run: |
-          test "$(git rev-parse HEAD^)" = '5c203b70d471ffde8a502835f9a7b0f64a3de63d'
-          git diff --exit-code HEAD^ HEAD -- . ':(exclude).github/workflows/pages.yml'
+          test "$(git rev-parse HEAD^)" = '5602bd333bd864d343b2963f35d20416c8dee709'
+          set -eu -o pipefail
+          changed=$(git diff --name-only HEAD^ HEAD -- . ':(exclude).github/workflows/pages.yml')
+          test "$changed" = "$(printf '%s\n' README.md e2e/claims.spec.ts e2e/gate.ts src/attacks.ts src/main.ts)"
+          test "$(git hash-object README.md)" = "d4dcc985f137b469c4d36621e98a41a66eb2d4ed"
+          test "$(git hash-object e2e/claims.spec.ts)" = "81ab5508b8e4cd60275d16028728e351a7a4eff8"
+          test "$(git hash-object e2e/gate.ts)" = "484922021301a29ed599a4819992298d8d88f9b7"
+          test "$(git hash-object src/attacks.ts)" = "54c4979fab281b83e674248a4c5a8058d729884c"
+          test "$(git hash-object src/main.ts)" = "49686d4aec8d0326c98196e1d90cf108a7f5287f"
       - uses: actions/setup-node@v7
         with:
           node-version: 24
@@ -47,7 +54,7 @@ jobs:
         run: npx playwright install chromium
       - name: Run the focused correction checks
         if: env.REVIEWED_FIX == 'true'
-        run: npx --no-install playwright test e2e/claims.spec.ts -g "every card equality verdict"
+        run: npx --no-install playwright test e2e/claims.spec.ts -g "shareable settings|protocol checklist retires|the checklist reaches"
       - name: Accessibility gate (axe-core, WCAG A/AA)
         if: env.REVIEWED_FIX != 'true'
         run: npm run test:a11y
@@ -57,7 +64,7 @@ jobs:
         run: |
           set -euo pipefail
           actual=$(find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum)
-          test "${actual%% *}" = '9e4081e3a18aabd754f61d9a8cb2fa593f1940ba77177ca0017c18dc6861a5a6'
+          test "${actual%% *}" = '4458a7c9a994014143ba02f9b7716ec1c477efc547b3d0eac5a82164c3c0b6df'
       - uses: actions/upload-pages-artifact@v5
         if: github.event_name != 'pull_request'
         with:

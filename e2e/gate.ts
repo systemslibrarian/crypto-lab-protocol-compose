@@ -946,7 +946,7 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
 
   // ── Exhibit 6 — all five checklist verdicts ───────────────────────────────
   const VERDICTS: Array<[aead: string, etm: string, order: string, expected: RegExp]> = [
-    ['yes', 'yes', 'etm', /Safe by design/],
+    ['yes', 'yes', 'etm', /AEAD handles composition order/],
     ['no', 'yes', 'etm', /Acceptable with care/],
     ['no', 'no', 'etm', /Order claimed, but not enforced/],
     ['no', 'yes', 'eam', /Vulnerable — Encrypt-and-MAC/],

@@ -620,10 +620,10 @@ test('the checklist reaches every verdict it can give, naming the cause', async 
     verdict: string;
     cause: RegExp;
   }> = [
-    { aead: 'yes', etm: 'yes', order: 'etm', kind: 'safe', verdict: 'Safe by design', cause: /nonce/ },
+    { aead: 'yes', etm: 'yes', order: 'etm', kind: 'safe', verdict: 'AEAD handles composition order', cause: /nonce/ },
     { aead: 'no', etm: 'yes', order: 'etm', kind: 'warn', verdict: 'Acceptable with care', cause: /constant-time tag comparison/ },
     { aead: 'no', etm: 'no', order: 'etm', kind: 'danger', verdict: 'Order claimed, but not enforced', cause: /decrypt-first oracle/ },
-    { aead: 'no', etm: 'yes', order: 'eam', kind: 'danger', verdict: 'Vulnerable — Encrypt-and-MAC', cause: /leaks message equality/ },
+    { aead: 'no', etm: 'yes', order: 'eam', kind: 'danger', verdict: 'Vulnerable — Encrypt-and-MAC', cause: /reveals repeated messages/ },
     { aead: 'no', etm: 'yes', order: 'mte', kind: 'danger', verdict: 'Vulnerable — MAC-then-Encrypt', cause: /padding-oracle surface/ },
   ];
 
@@ -653,7 +653,14 @@ test('the checklist reaches every verdict it can give, naming the cause', async 
 // URL so a specific setup can be shared as a link").
 // ---------------------------------------------------------------------------
 
-test('the configuration round-trips through the URL hash', async ({ page, context }) => {
+test('protocol checklist retires stale evidence when a selection changes', async ({ page }) => {
+  await page.locator('#chk-run').click();
+  await page.selectOption('#chk-aead', 'no');
+  await expect(page.locator('#chk-output .badge')).toHaveCount(0);
+  await expect(page.locator('#chk-output')).toHaveText(/Selections changed/);
+});
+
+test('shareable settings round-trip without message contents', async ({ page, context }) => {
   await page.locator('#ex1-a').fill('transfer=1&to=dana');
   await page.selectOption('#oracle-mode', 'etm');
   await page.locator('#oracle-message').fill('shared=link');
@@ -663,9 +670,9 @@ test('the configuration round-trips through the URL hash', async ({ page, contex
 
   const hash = await page.evaluate(() => location.hash);
   const params = new URLSearchParams(hash.slice(1));
-  expect(params.get('a')).toBe('transfer=1&to=dana');
+  expect(params.has('a')).toBe(false);
   expect(params.get('om')).toBe('etm');
-  expect(params.get('omsg')).toBe('shared=link');
+  expect(params.has('omsg')).toBe(false);
   expect(params.get('tm')).toBe('ct');
   expect(params.get('co')).toBe('eam');
   expect(params.get('ca')).toBe('no');
@@ -674,11 +681,12 @@ test('the configuration round-trips through the URL hash', async ({ page, contex
   // auto-running exhibits against it.
   const shared = await context.newPage();
   shared.on('pageerror', (error) => pageErrors.push(String(error)));
-  await shared.goto(`.${hash}`);
+  await shared.goto(`.${hash}&a=legacy-a&b=legacy-b&omsg=legacy-oracle`);
   await expect(shared.locator('#ex1-mte .card-body .badge').first()).toBeVisible();
-  expect(await shared.locator('#ex1-a').inputValue()).toBe('transfer=1&to=dana');
+  expect(await shared.locator('#ex1-a').inputValue()).toBe('transfer=2500&to=alice');
+  expect(new URL(shared.url()).hash).not.toContain('legacy-');
   expect(await shared.locator('#oracle-mode').inputValue()).toBe('etm');
-  expect(await shared.locator('#oracle-message').inputValue()).toBe('shared=link');
+  expect(await shared.locator('#oracle-message').inputValue()).toBe('pay=bob;amt=1337');
   expect(await shared.locator('#tmg-mode').inputValue()).toBe('ct');
   expect(await shared.locator('#chk-order').inputValue()).toBe('eam');
   // The checklist auto-ran on the restored answers: no AEAD + E&M is a risk.

@@ -162,8 +162,8 @@ export function tlsEvolutionNotes(): TlsTimelinePoint[] {
     },
     {
       version: 'TLS 1.1 / 1.2',
-      composition: 'CBC suites use an explicit IV but retain MAC-then-Encrypt record processing',
-      failureOrWin: 'The explicit IV removes the TLS 1.0 BEAST condition; decrypt-first CBC timing risk remains',
+      composition: 'Legacy CBC uses explicit IVs and MAC-then-Encrypt. Eligible suites can negotiate Encrypt-then-MAC (RFC 7366).',
+      failureOrWin: 'The explicit IV removes the TLS 1.0 BEAST condition; legacy decrypt-first CBC timing risk remains',
       lesson: 'Lucky Thirteen-class timing attacks show that fixing the IV did not fix CBC composition.',
       safety: 'warn'
     },

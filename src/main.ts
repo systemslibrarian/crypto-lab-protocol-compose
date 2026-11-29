@@ -99,9 +99,9 @@ app.innerHTML = `
         <strong>New to this?</strong> A few words used throughout — hover or focus the dotted terms
         for a one-line gloss. A ${gloss('MAC', 'message authentication code: a keyed fingerprint that proves a message was not altered')}
         is a keyed fingerprint that proves a message was not altered. An
-        ${gloss('IV', 'initialization vector: a fresh random value so identical messages encrypt differently')} or
-        ${gloss('nonce', 'number used once: a fresh value so identical messages encrypt differently')} is a
-        fresh random value so identical messages encrypt differently. ${gloss('AEAD', 'authenticated encryption with associated data: one primitive that encrypts and authenticates together')}
+        ${gloss('IV', 'initialization vector: a mode input with construction-specific requirements')} or
+        ${gloss('nonce', 'number used once: a value the construction may require to be unique per key')} is an input with a rule set by the algorithm. CBC encryption needs an unpredictable IV.
+        RFC 8439 requires unique per-key nonces assigned by the protocol. ${gloss('AEAD', 'authenticated encryption with associated data: one primitive that encrypts and authenticates together')}
         is one primitive that encrypts and authenticates together.
       </p>
       <ul class="legend" aria-label="Badge legend">
@@ -118,6 +118,7 @@ app.innerHTML = `
         with <strong>different</strong> messages, then make them <strong>identical</strong>: anything
         that turns equal only when the plaintexts match is an equality leak an eavesdropper can read.
       </p>
+      <p class="note">Shared URLs include technique and checklist selections. Message text stays in this tab.</p>
       <div class="msg-pair">
         <div>
           <label for="ex1-a">Message A</label>
@@ -180,7 +181,7 @@ app.innerHTML = `
         <li><span class="spectrum-tag spectrum-danger">MtE</span> decrypt-first — <strong>worst</strong>: opens a padding oracle (Exhibit 2).</li>
         <li><span class="spectrum-tag spectrum-warn">E&amp;M</span> leaks message <strong>equality</strong> (Exhibit 1, the tags that snapped equal).</li>
         <li><span class="spectrum-tag spectrum-safe">EtM</span> <strong>safe with care</strong> — but only with a reviewed constant-time tag check (Exhibit 3).</li>
-        <li><span class="spectrum-tag spectrum-safe">AEAD</span> <strong>safe by design</strong> — one primitive, no seam to get wrong (with one caveat below).</li>
+        <li><span class="spectrum-tag spectrum-safe">AEAD</span> <strong>handles composition order</strong> — nonce allocation, context and replay policy still belong to the protocol.</li>
       </ol>
       <p class="note">
         A cross-cutting reminder: even the right order fails at a different seam — timing (Exhibit 3)
@@ -202,7 +203,7 @@ app.innerHTML = `
         <option value="mte">MtE — verifier decrypts before checking the MAC (vulnerable)</option>
         <option value="etm">EtM — verifier checks the MAC before decrypting (safe)</option>
       </select>
-      <label for="oracle-message">Secret message to steal</label>
+      <label for="oracle-message">Classroom message (kept out of the URL)</label>
       <input id="oracle-message" value="pay=bob;amt=1337" maxlength="64" />
       <button id="oracle-run" type="button" aria-describedby="oracle-status">Run the attack</button>
 
@@ -440,10 +441,7 @@ return diff === 0;</code></pre>
 // ---------------------------------------------------------------------------
 
 const STATE_FIELDS: ReadonlyArray<readonly [key: string, selector: string]> = [
-  ['a', '#ex1-a'],
-  ['b', '#ex1-b'],
   ['om', '#oracle-mode'],
-  ['omsg', '#oracle-message'],
   ['tm', '#tmg-mode'],
   ['ca', '#chk-aead'],
   ['ce', '#chk-etm'],
@@ -571,7 +569,7 @@ async function runExhibit1(
 
   const aeadTagRepeats = toHex(aeadA.tag) === toHex(aeadB.tag);
   renderCardBody(document.querySelector('#ex1-aead'), `
-    <p class="attacker-view">Attacker sees: <code>${gloss('nonce', 'number used once: a fresh value so identical messages encrypt differently')} + ciphertext + tag</code>, all from one primitive.</p>
+    <p class="attacker-view">Attacker sees: <code>${gloss('nonce', 'number used once: a value the construction may require to be unique per key')} + ciphertext + tag</code>, all from one primitive.</p>
     ${repeatRow('tag', aeadA.tag, aeadB.tag)}
     ${aeadTagRepeats
       ? badge('warn', 'tag repeated (reused nonce?)')
@@ -1256,7 +1254,10 @@ const chkOutput = document.querySelector<HTMLElement>('#chk-output');
 
 if (chkRun && chkAead && chkEtm && chkOrder && chkOutput) {
   for (const sel of [chkAead, chkEtm, chkOrder]) {
-    sel.addEventListener('change', writeState);
+    sel.addEventListener('change', () => {
+      writeState();
+      chkOutput.textContent = 'Selections changed. Evaluate this design to see a fresh result.';
+    });
   }
   chkRun.addEventListener('click', () => {
     writeState();
@@ -1270,12 +1271,12 @@ if (chkRun && chkAead && chkEtm && chkOrder && chkOutput) {
 
     if (usesAead) {
       kind = 'safe';
-      verdict = 'Safe by design — with one nonce caveat';
-      reason = 'A single AEAD primitive authenticates and decrypts together, so composition ordering cannot go wrong here. The one remaining seam is nonce discipline: reuse a nonce with the same key (especially in AES-GCM) and both confidentiality and integrity collapse. Use a counter or random 96-bit nonce and never repeat it.';
+      verdict = 'AEAD handles composition order';
+      reason = 'AEAD handles encryption and authentication. Define key and nonce allocation, authenticated context and replay handling separately. RFC 8439 uses a unique per-key nonce assigned by the protocol, such as with a counter. AES-GCM has distinct IV rules, including an approved bounded random construction.';
     } else if (order === 'etm' && usesEtm) {
       kind = 'warn';
       verdict = 'Acceptable with care';
-      reason = 'Encrypt-then-MAC with the MAC verified before decryption is the safe non-AEAD order — but you must also use constant-time tag comparison (Exhibit 3) and a separate MAC key. Prefer AEAD if you can.';
+      reason = 'Encrypt-then-MAC with the MAC verified before decryption is the safe non-AEAD order — but you must also use constant-time tag comparison (Exhibit 3) and a separate MAC key. Authenticate the IV, ciphertext and relevant framing in a defined encoding before decryption.';
     } else if (order === 'etm' && !usesEtm) {
       kind = 'danger';
       verdict = 'Order claimed, but not enforced';
