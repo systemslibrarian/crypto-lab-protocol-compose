@@ -1,5 +1,9 @@
 const encoder = new TextEncoder();
-const decoder = new TextDecoder();
+// ignoreBOM keeps a leading U+FEFF as a character instead of consuming it:
+// every mode here reported ok while returning 14 of the 17 bytes sent.
+// Deliberately NOT fatal — the bad-MAC paths decode unverified bytes on
+// purpose to show what a decrypt-first design would have exposed.
+const decoder = new TextDecoder('utf-8', { ignoreBOM: true });
 
 export interface CryptoSuite {
   cbcKey: CryptoKey;

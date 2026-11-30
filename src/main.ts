@@ -382,7 +382,7 @@ return diff === 0;</code></pre>
       </p>
       <p class="note">
         The same "each piece is fine, the seam is not" pattern also breaks
-        <strong>secret-prefix MACs</strong>, <code>H(key ‖ message)</code> (length extension), and the <strong>public-key seam in Exhibit 7</strong>.
+        <strong>secret-prefix MACs</strong>, <code>H(key ‖ message)</code> (length extension, for Merkle–Damgård hashes such as SHA-256; SHA-3 and KMAC are not susceptible), and the <strong>public-key seam in Exhibit 7</strong>.
       </p>
     </section>
 

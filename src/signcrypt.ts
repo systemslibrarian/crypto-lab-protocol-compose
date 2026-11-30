@@ -19,7 +19,7 @@ export function unhex(s: string): Uint8Array<ArrayBuffer> {
   return Uint8Array.from(s.match(/../g) ?? [], x => parseInt(x, 16));
 }
 const encode = (v: string[]) => utf(JSON.stringify(v));
-const text = (b: Uint8Array) => new TextDecoder('utf-8', { fatal: true }).decode(b);
+const text = (b: Uint8Array) => new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(b);
 export async function makeParty(name: string): Promise<Party> {
   const [encryption, signing] = await Promise.all([
     crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']),

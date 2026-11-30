@@ -10,6 +10,7 @@ import {
   sealEAndM,
   sealEtM,
   sealMtE,
+  utf8,
 } from '../src/compose';
 
 const MESSAGE = 'transfer=2500&to=alice';
@@ -93,5 +94,37 @@ describe('timing-demo tag fixture', () => {
     expect([...first]).toEqual([...full.slice(0, 8)]);
     await expect(hmacTag(suite, message, 0)).rejects.toThrow(RangeError);
     await expect(hmacTag(suite, message, 33)).rejects.toThrow(RangeError);
+  });
+});
+
+/**
+ * Every mode decoded through a bare `new TextDecoder()`, which consumes a
+ * leading U+FEFF. All four reported ok/'ok' and handed back 14 of the 17 bytes
+ * sent, so the page announced a clean round trip while the first character of
+ * the student's own text was gone. The bytes were always correct — only the
+ * decode dropped it — which is exactly the kind of silent edit this lesson
+ * asks readers to look for.
+ */
+describe('a leading U+FEFF survives every composition order', () => {
+  const SPECIMEN = '\uFEFF  Caf\u00e9 \u{1F512}  ';
+
+  it('returns the exact bytes sent, BOM included', async () => {
+    const suite = await createSuite();
+    const sent = utf8(SPECIMEN);
+    expect(sent.length).toBe(17);
+
+    const results = [
+      ['MtE', await openMtE(suite, await sealMtE(suite, SPECIMEN))],
+      ['EtM', await openEtM(suite, await sealEtM(suite, SPECIMEN))],
+      ['E&M', await openEAndM(suite, await sealEAndM(suite, SPECIMEN))],
+      ['AEAD', await openAead(suite, await sealAead(suite, SPECIMEN))],
+    ] as const;
+
+    for (const [name, r] of results) {
+      expect(r.ok, `${name} should open`).toBe(true);
+      expect(r.plaintext, `${name} must return the exact text`).toBe(SPECIMEN);
+      expect(utf8(r.plaintext).length, `${name} byte count`).toBe(17);
+      expect(r.plaintext.codePointAt(0), `${name} must keep the BOM`).toBe(0xfeff);
+    }
   });
 });
