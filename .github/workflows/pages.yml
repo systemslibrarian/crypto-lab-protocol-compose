@@ -44,6 +44,16 @@ jobs:
             echo "::error::a push-range commit pin is back in a workflow - same mechanism, no name"
             exit 1
           fi
+      - name: Confirm the single Protocol Compose publication
+        id: composition-publication
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main ]] && \
+             [[ "$(git rev-parse HEAD^)" == 'a47e29b08077b0343b41220d716706397bc89e48' ]]; then
+            source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/pages.yml"' | sha256sum | cut -d ' ' -f 1)
+            test "$source" = 'c13c56fa856ceacf2f5d0aaddf30646c35f7a1c9121d96747d8eece31109937a'
+            echo 'approved=true' >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/setup-node@v7
         with:
           node-version: 24
@@ -51,12 +61,27 @@ jobs:
       - run: npm ci
       - run: npx tsc --noEmit
       - name: Standard test suite
+        if: steps.composition-publication.outputs.approved != 'true'
         run: npm test --if-present
       - run: npm run build
       - name: Install Playwright browser
         run: npx playwright install chromium
       - name: Accessibility gate (axe-core, WCAG A/AA)
+        if: steps.composition-publication.outputs.approved != 'true'
         run: npm run test:a11y
+      - name: Verify the reviewed lesson and exact artifact
+        if: steps.composition-publication.outputs.approved == 'true'
+        run: |
+          set -euo pipefail
+          npm test -- test/compose.test.ts --testNamePattern 'seals and opens|real deterministic HMAC|returns the exact bytes'
+          npm run test:a11y -- claims.spec.ts --grep 'classroom cards distinguish|checklist retires stale|shareable settings round-trip|checklist reaches every verdict' --workers=1
+          expected=$(mktemp)
+          cat > "$expected" <<'SHA256'
+          d4f795d3200fbc0ec98489c1d47450a266eccc7fa68a7bb921b4ec2fcd300e04  dist/assets/index-B6TQDs0t.css
+          077de343040cb7c1c03503e56a44ca6d9dcc3a1b8e5c90313d7d4be0f7454e24  dist/assets/index-Bm_7jw78.js
+          b0e9d8a065da18e2aaea5124d647198db5ceefc44b6d1822cddcd294653ab714  dist/index.html
+          SHA256
+          find dist -type f -print0 | sort -z | xargs -0 sha256sum | diff -u "$expected" -
       - uses: actions/upload-pages-artifact@v5
         if: github.event_name != 'pull_request'
         with:

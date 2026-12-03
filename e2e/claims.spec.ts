@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
 /**
@@ -646,6 +647,20 @@ test('the checklist reaches every verdict it can give, naming the cause', async 
   await page.selectOption('#chk-order', 'mte');
   await page.locator('#chk-run').click();
   await expect(page.locator('#chk-output .badge')).toHaveClass(/badge-safe/);
+});
+
+test('the classroom cards distinguish CBC unpredictability from GCM uniqueness', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.goto('./');
+  await expect(page.locator('#ex1-etm')).toContainText('MAC the IV and ciphertext');
+  await expect(page.getByText(/Each CBC example samples/)).toContainText('unpredictable 128-bit IV');
+  const gcm = page.locator('#ex1-aead');
+  await expect(gcm).toContainText('requires per-key IV uniqueness');
+  await expect(gcm).toContainText('Distinct examples do not prove uniqueness');
+  await expect(gcm.getByRole('link', { name: /NIST SP 800-38D/ })).toHaveAttribute('href', 'https://csrc.nist.gov/pubs/sp/800/38/d/final');
+  const { violations } = await new AxeBuilder({ page }).include('#ex1-etm').include('#ex1-aead')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(violations).toEqual([]);
 });
 
 // ---------------------------------------------------------------------------

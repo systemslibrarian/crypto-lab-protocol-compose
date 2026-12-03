@@ -142,7 +142,7 @@ app.innerHTML = `
         </article>
         <article class="card" id="ex1-etm">
           <h3>Encrypt-then-MAC (EtM)</h3>
-          <p class="note">Encrypt first, MAC the ciphertext, verify the tag before decrypting.</p>
+        <p class="note">Encrypt first, MAC the IV and ciphertext in a defined encoding, then verify the tag before decrypting. A protocol also binds relevant record context.</p>
           <div class="card-body"></div>
         </article>
         <article class="card" id="ex1-eam">
@@ -156,18 +156,19 @@ app.innerHTML = `
         <p class="note">Confidentiality and integrity from a single, purpose-built primitive.</p>
         <div class="card-body"></div>
         <p class="note aead-caveat">
-          <strong>Not invincible — it moves the footgun.</strong> AEAD removes the composition seam,
-          but AES-GCM keeps <em>one</em> of its own: reuse a nonce with the same key and confidentiality
-          <em>and</em> integrity collapse. Safe composition still needs a nonce discipline. See
+          <strong>AES-GCM requires per-key IV uniqueness.</strong> This demo draws a random 96-bit IV.
+          Distinct examples do not prove uniqueness. Follow an approved IV construction and its usage
+          limits in <a href="https://csrc.nist.gov/pubs/sp/800/38/d/final">NIST SP 800-38D §8</a>.
+          Reusing an IV with the same key undermines confidentiality and integrity. See
           <a href="https://systemslibrarian.github.io/crypto-lab-nonce-guard/" target="_blank" rel="noreferrer">crypto-lab-nonce-guard<span class="sr-only"> (opens in new tab)</span></a>.
         </p>
       </article>
       <p class="takeaway">
         The first three cards combine AES-CBC and HMAC-SHA-256 in different orders. The fourth uses
         AES-GCM, a separate authenticated-encryption construction. With the same MAC key, identical
-        plaintexts in E&amp;M produce the <strong>same tag</strong>. The EtM and AES-GCM examples use
-        a fresh IV or nonce for each encryption. MtE, meanwhile, forces the receiver to decrypt before it can
-        authenticate — the decrypt-first door Exhibit 2 walks through.
+        plaintexts in E&amp;M produce the <strong>same tag</strong>. Each CBC example samples an
+        unpredictable 128-bit IV, as required by <a href="https://csrc.nist.gov/pubs/sp/800/38/a/final">NIST SP 800-38A Appendix C</a>.
+        MtE forces the receiver to decrypt before it can authenticate, which creates the timing and error-handling risks discussed below.
       </p>
     </section>
 
