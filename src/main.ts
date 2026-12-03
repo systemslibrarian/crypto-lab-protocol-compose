@@ -44,9 +44,15 @@ function shortHex(data: Uint8Array, max = 16): string {
   return data.length > max ? `${hex.slice(0, max * 2)}…` : hex;
 }
 
-function badge(kind: 'safe' | 'warn' | 'danger', label: string): string {
-  const symbol = kind === 'safe' ? '✓' : kind === 'warn' ? '⚠' : '✗';
-  const word = kind === 'safe' ? 'Safe' : kind === 'warn' ? 'Caution' : 'Risk';
+const badgeLabels = {
+  safe: ['✓', 'Safe'],
+  warn: ['⚠', 'Caution'],
+  danger: ['✗', 'Risk'],
+  observed: ['·', 'Observation'],
+} as const;
+
+function badge(kind: keyof typeof badgeLabels, label: string): string {
+  const [symbol, word] = badgeLabels[kind];
   return `<span class="badge badge-${kind}"><span aria-hidden="true">${symbol}</span> <span class="sr-only">${word}: </span>${escapeHtml(label)}</span>`;
 }
 
@@ -568,14 +574,17 @@ async function runExhibit1(
     ${badge('danger', 'tag covers plaintext, so verifier still decrypts first')}
   `);
 
+  const aeadIvRepeats = toHex(aeadA.iv) === toHex(aeadB.iv);
   const aeadTagRepeats = toHex(aeadA.tag) === toHex(aeadB.tag);
   renderCardBody(document.querySelector('#ex1-aead'), `
-    <p class="attacker-view">Attacker sees: <code>${gloss('nonce', 'number used once: a value the construction may require to be unique per key')} + ciphertext + tag</code>, all from one primitive.</p>
+    <p class="attacker-view">Attacker sees: <code>IV + ciphertext + tag</code>, all from one primitive.</p>
     ${repeatRow('tag', aeadA.tag, aeadB.tag)}
-    ${aeadTagRepeats
-      ? badge('warn', 'tag repeated (reused nonce?)')
-      : badge('safe', 'everything differs even for equal messages — no equality leak')}
-    ${badge('safe', 'authentication and decryption happen atomically')}
+    ${aeadIvRepeats
+      ? badge('warn', 'the same IV was used for both seals under this key')
+      : badge('observed', 'the IVs differ in this pair')}
+    ${badge('observed', 'only sealing was run here')}
+    <p class="note">${aeadTagRepeats ? 'The tags match.' : 'The tags differ.'} Tag comparison alone does not establish IV uniqueness or rule out information leakage.</p>
+    <p class="note">Visible ciphertext lengths in bytes: A = ${aeadA.ciphertext.length}, B = ${aeadB.ciphertext.length}. This excludes the IV and tag. These seals use empty associated data. Authenticated opening returns plaintext only when verification succeeds.</p>
   `);
 
   const hint = document.querySelector<HTMLElement>('#ex1-hint');

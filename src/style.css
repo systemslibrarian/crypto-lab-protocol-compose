@@ -360,6 +360,11 @@ button:disabled {
   background: color-mix(in srgb, var(--safe) 14%, transparent);
 }
 
+.badge-observed {
+  color: var(--text);
+  background: color-mix(in srgb, var(--text) 12%, transparent);
+}
+
 .badge-warn {
   color: var(--warn);
   background: color-mix(in srgb, var(--warn) 14%, transparent);

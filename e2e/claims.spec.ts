@@ -152,7 +152,7 @@ test('every card equality verdict follows the two hexes printed above it', async
     expect(row.a).not.toBe(row.b);
     expect(row.flaggedEqual).toBe(false);
     expect(row.label).not.toContain('identical');
-    expect(row.verdictClass).toContain('badge-safe');
+    expect(row.verdictClass).toContain(cardId === '#ex1-aead' ? 'badge-observed' : 'badge-safe');
   }
   // Only MtE hides its tag inside the ciphertext; the other three publish one.
   expect(await text(page, '#ex1-mte .repeat-label')).toBe('ciphertext');
@@ -180,7 +180,7 @@ test('identical messages leak through E&M alone, and the badge names the leak', 
     const row = await repeatRow(page, cardId);
     expect(row.a).not.toBe(row.b);
     expect(row.flaggedEqual).toBe(false);
-    expect(row.verdictClass).toContain('badge-safe');
+    expect(row.verdictClass).toContain(cardId === '#ex1-aead' ? 'badge-observed' : 'badge-safe');
   }
 });
 
@@ -658,9 +658,34 @@ test('the classroom cards distinguish CBC unpredictability from GCM uniqueness',
   await expect(gcm).toContainText('requires per-key IV uniqueness');
   await expect(gcm).toContainText('Distinct examples do not prove uniqueness');
   await expect(gcm.getByRole('link', { name: /NIST SP 800-38D/ })).toHaveAttribute('href', 'https://csrc.nist.gov/pubs/sp/800/38/d/final');
+  await expect(gcm.locator('xpath=ancestor::section[1]')).toHaveCSS('opacity', '1');
   const { violations } = await new AxeBuilder({ page }).include('#ex1-etm').include('#ex1-aead')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(violations).toEqual([]);
+});
+
+test('GCM reports the observed lengths and separates sealing from opening', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  const gcm = page.locator('#ex1-aead');
+  await page.locator('#ex1-a').fill('A');
+  await page.locator('#ex1-b').fill('é📚');
+  await page.locator('#ex1-run').click();
+  await expect(gcm).toContainText('A = 1, B = 6');
+  await expect(gcm).toContainText('only sealing was run here');
+  await expect(gcm).toContainText('These seals use empty associated data');
+  await expect(gcm.locator('.badge-safe')).toHaveCount(0);
+
+  await page.locator('#ex1-match').click();
+  await expect(gcm).toContainText('A = 1, B = 1');
+  await expect(gcm).toContainText('Tag comparison alone does not establish IV uniqueness');
+  const { violations } = await new AxeBuilder({ page }).include('#ex1-aead')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(violations).toEqual([]);
+
+  await page.locator('#ex1-b').fill('');
+  await expect(gcm.locator('.card-body')).toBeEmpty();
+  await page.locator('#ex1-run').click();
+  await expect(gcm).toContainText('A = 1, B = 0');
 });
 
 // ---------------------------------------------------------------------------
