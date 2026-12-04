@@ -425,7 +425,7 @@ return diff === 0;</code></pre>
         <option value="eam">Encrypt-and-MAC</option>
       </select>
       <button id="chk-run" type="button">Evaluate this design</button>
-      <div id="chk-output" class="oracle-output" role="status" aria-live="polite"></div>
+      <div id="chk-output" class="oracle-output" role="status" aria-live="polite">Choose the settings, then select Evaluate this design.</div>
     </section>
     ${signcryptMarkup()}
     </main>
@@ -479,12 +479,10 @@ function applyStateFromUrl(): void {
   }
   applyingState = true;
   for (const [key, selector] of STATE_FIELDS) {
-    if (!params.has(key)) {
-      continue;
-    }
-    const el = document.querySelector<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>(selector);
-    if (el) {
-      el.value = params.get(key) ?? '';
+    const value = params.get(key);
+    const select = document.querySelector<HTMLSelectElement>(selector);
+    if (value !== null && select && Array.from(select.options).some((option) => option.value === value)) {
+      select.value = value;
     }
   }
   applyingState = false;
@@ -547,11 +545,13 @@ async function runExhibit1(
     ? 'A and B are identical — watch which mode gives it away.'
     : 'A and B differ. Try “Make B identical to A”.';
 
+  const mteCiphertextRepeats = toHex(mteA.ciphertext) === toHex(mteB.ciphertext);
   renderCardBody(document.querySelector('#ex1-mte'), `
     <p class="attacker-view">Attacker sees: <code>iv + ciphertext</code> (the tag is sealed inside).</p>
     ${repeatRow('ciphertext', mteA.ciphertext, mteB.ciphertext)}
-    ${badge('safe', 'ciphertext differs even for equal messages — no equality leak')}
-    ${badge('danger', 'verifier must DECRYPT before it can check the tag → padding oracle')}
+    ${badge('observed', mteCiphertextRepeats ? 'The ciphertexts match in this pair' : 'The ciphertexts differ in this pair')}
+    <p class="note">Visible ciphertext lengths in bytes: A = ${mteA.ciphertext.length}, B = ${mteB.ciphertext.length}. CBC padding leaves the padded length visible. This ciphertext also contains the MAC tag.</p>
+    ${badge('warn', 'Authentication comes after decryption. Distinguishable failures can leak information.')}
   `);
 
   const etmTagRepeats = toHex(etmA.tag) === toHex(etmB.tag);
@@ -560,8 +560,8 @@ async function runExhibit1(
     ${repeatRow('tag', etmA.tag, etmB.tag)}
     ${etmTagRepeats
       ? badge('warn', 'tag repeated (unexpected)')
-      : badge('safe', 'tag differs even for equal messages — the random IV feeds it')}
-    ${badge('safe', 'tag is checked BEFORE decryption → tampering rejected early')}
+      : badge('observed', 'The tags differ in this pair')}
+    <p class="note">Visible ciphertext lengths in bytes: A = ${etmA.ciphertext.length}, B = ${etmB.ciphertext.length}. This excludes the IV and tag. The design verifies the tag before decryption. This comparison only seals.</p>
   `);
 
   const eamTagRepeats = toHex(eamA.tag) === toHex(eamB.tag);
@@ -569,9 +569,9 @@ async function runExhibit1(
     <p class="attacker-view">Attacker sees: <code>iv + ciphertext + tag</code>. Tag = ${gloss('HMAC', 'a MAC built from a hash (here SHA-256): a keyed fingerprint over its input')}(plaintext) — equal plaintexts under the same MAC key give the <em>same</em> tag.</p>
     ${repeatRow('tag', eamA.tag, eamB.tag)}
     ${eamTagRepeats
-      ? badge('danger', 'identical tag → attacker learns A and B are the same message')
+      ? badge('danger', sameMessage ? 'Identical tags: equal messages repeat this tag under the same key' : 'The tags match, even though the inputs differ')
       : badge('safe', 'different messages → different tags (send equal ones to leak)')}
-    ${badge('danger', 'tag covers plaintext, so verifier still decrypts first')}
+    <p class="note">Visible ciphertext lengths in bytes: A = ${eamA.ciphertext.length}, B = ${eamB.ciphertext.length}. This excludes the IV and tag. The verifier needs the plaintext to check its tag.</p>
   `);
 
   const aeadIvRepeats = toHex(aeadA.iv) === toHex(aeadB.iv);
@@ -1309,12 +1309,11 @@ if (chkRun && chkAead && chkEtm && chkOrder && chkOutput) {
 }
 
 // ---------------------------------------------------------------------------
-// Shareable state + initial run. Apply any ?state from the URL, then fire the
-// auto-running exhibits so a shared link reproduces the same configured result.
+// Restore shareable settings before running the initial two-message seal.
+// The checklist waits for the learner to evaluate the restored selections.
 // ---------------------------------------------------------------------------
 
 applyStateFromUrl();
 ex1Run?.click();
-chkRun?.click();
 
 void wireSigncrypt(badge);

@@ -152,7 +152,7 @@ test('every card equality verdict follows the two hexes printed above it', async
     expect(row.a).not.toBe(row.b);
     expect(row.flaggedEqual).toBe(false);
     expect(row.label).not.toContain('identical');
-    expect(row.verdictClass).toContain(cardId === '#ex1-aead' ? 'badge-observed' : 'badge-safe');
+    expect(row.verdictClass).toContain(cardId === '#ex1-eam' ? 'badge-safe' : 'badge-observed');
   }
   // Only MtE hides its tag inside the ciphertext; the other three publish one.
   expect(await text(page, '#ex1-mte .repeat-label')).toBe('ciphertext');
@@ -173,14 +173,14 @@ test('identical messages leak through E&M alone, and the badge names the leak', 
   expect(eam.flaggedEqual).toBe(true);
   expect(eam.label).toContain('identical across A and B');
   expect(eam.verdictClass).toContain('badge-danger');
-  expect(eam.verdict).toContain('attacker learns A and B are the same message');
+  expect(eam.verdict).toContain('equal messages repeat this tag');
 
   // Everything else stays different, because a fresh random IV/nonce feeds it.
   for (const cardId of ['#ex1-mte', '#ex1-etm', '#ex1-aead']) {
     const row = await repeatRow(page, cardId);
     expect(row.a).not.toBe(row.b);
     expect(row.flaggedEqual).toBe(false);
-    expect(row.verdictClass).toContain(cardId === '#ex1-aead' ? 'badge-observed' : 'badge-safe');
+    expect(row.verdictClass).toContain(cardId === '#ex1-eam' ? 'badge-safe' : 'badge-observed');
   }
 });
 
@@ -649,6 +649,33 @@ test('the checklist reaches every verdict it can give, naming the cause', async 
   await expect(page.locator('#chk-output .badge')).toHaveClass(/badge-safe/);
 });
 
+test('CBC cards report visible lengths across the padding boundary', async ({ page }) => {
+  await page.locator('#ex1-a').fill('a'.repeat(15));
+  await page.locator('#ex1-b').fill('a'.repeat(16));
+  await page.locator('#ex1-run').click();
+  await expect(page.locator('#ex1-mte')).toContainText('A = 48, B = 64');
+  for (const card of ['#ex1-etm', '#ex1-eam']) {
+    await expect(page.locator(card)).toContainText('A = 16, B = 32');
+  }
+  await expect(page.locator('#ex1-mte')).not.toContainText('no equality leak');
+});
+
+test('the checklist waits for evaluation and discards invalid shared options', async ({ page }) => {
+  await expect(page.locator('#chk-output .badge')).toHaveCount(0);
+  await page.goto('./?shared=1#ca=unknown&co=unknown&ce=no');
+  await expect(page.locator('#chk-aead')).toHaveValue('yes');
+  await expect(page.locator('#chk-order')).toHaveValue('etm');
+  await expect(page.locator('#chk-etm')).toHaveValue('no');
+  await expect(page.locator('#chk-output .badge')).toHaveCount(0);
+  await expect(page.locator('#chk-output')).toContainText('Evaluate this design');
+  await page.locator('#chk-run').click();
+  await expect(page.locator('#chk-output .badge')).toContainText('AEAD handles composition order');
+  const { violations } = await new AxeBuilder({ page })
+    .include('section[aria-labelledby="ex6-title"]')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(violations).toEqual([]);
+});
+
 test('the classroom cards distinguish CBC unpredictability from GCM uniqueness', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 900 });
   await page.goto('./');
@@ -718,7 +745,7 @@ test('shareable settings round-trip without message contents', async ({ page, co
   expect(params.get('ca')).toBe('no');
 
   // A fresh load of that link reproduces the same configuration, and re-runs the
-  // auto-running exhibits against it.
+  // sealing demonstration against it.
   const shared = await context.newPage();
   shared.on('pageerror', (error) => pageErrors.push(String(error)));
   await shared.goto(`.${hash}&a=legacy-a&b=legacy-b&omsg=legacy-oracle`);
@@ -729,7 +756,8 @@ test('shareable settings round-trip without message contents', async ({ page, co
   expect(await shared.locator('#oracle-message').inputValue()).toBe('pay=bob;amt=1337');
   expect(await shared.locator('#tmg-mode').inputValue()).toBe('ct');
   expect(await shared.locator('#chk-order').inputValue()).toBe('eam');
-  // The checklist auto-ran on the restored answers: no AEAD + E&M is a risk.
+  await expect(shared.locator('#chk-output .badge')).toHaveCount(0);
+  await shared.locator('#chk-run').click();
   await expect(shared.locator('#chk-output .badge')).toHaveClass(/badge-danger/);
   await expect(shared.locator('#chk-output .badge')).toContainText('Encrypt-and-MAC');
   await shared.close();
