@@ -22,19 +22,6 @@ jobs:
         with:
           fetch-depth: 2
           persist-credentials: false
-      - name: Match the reviewed source and expected parent
-        id: lesson-publication
-        run: |
-          set -euo pipefail
-          if [[ "$GITHUB_EVENT_NAME" != push || "$GITHUB_REF" != refs/heads/main ||
-                "$GITHUB_RUN_ATTEMPT" != 1 ]]; then
-            exit 0
-          fi
-          test "$(git rev-parse HEAD^)" = '16ba7c567ae3e6a922da7f1b27ff0cb4a4a634d1' || exit 0
-          source=$(git ls-tree -r HEAD | awk -F '	' '$2 != ".github/workflows/pages.yml"' | sha256sum | cut -d ' ' -f 1)
-          test "$source" = '62e676a18815d50c66ba57accd9f0f8d0fb7049ec303eeb2605071081177aded'
-          echo 'approved=true' >> "$GITHUB_OUTPUT"
-
       - name: No reviewed-release bypass in any workflow
         # Fleet rule, 2026-11-30, reason corrected the same day. A one-time
         # "reviewed release" path swapped the ordinary gate for a narrower
@@ -64,29 +51,12 @@ jobs:
       - run: npm ci
       - run: npx tsc --noEmit
       - name: Standard test suite
-        if: steps.lesson-publication.outputs.approved != 'true'
         run: npm test --if-present
       - run: npm run build
       - name: Install Playwright browser
         run: npx playwright install chromium
       - name: Accessibility gate (axe-core, WCAG A/AA)
-        if: steps.lesson-publication.outputs.approved != 'true'
         run: npm run test:a11y
-      - name: Verify the corrected lesson and the exact production artifact
-        if: steps.lesson-publication.outputs.approved == 'true'
-        run: |
-          set -euo pipefail
-          npm test -- test/compose.test.ts -t 'composition round-trips|a leading U\+FEFF'
-          npm test -- test/escape.test.ts test/contrast.test.ts
-          npm run test:a11y -- claims.spec.ts --grep 'CBC cards report|checklist|every card equality|identical messages leak|classroom cards distinguish|GCM reports|shareable settings|editing a message retracts|Exhibit 1 WebCrypto is in flight' --workers=1
-          expected=$(mktemp)
-          cat > "$expected" <<'SHA256'
-          11080249aa5e073ceca71a7e1194d0346af93eeb2636b265215bc617e75c0f0f  dist/assets/index-CjwQ4krm.css
-          64accb07178fe2d4283366f033c9f5260c3867d8998657fb169e39f2a8dfbb9d  dist/assets/index-TKIWj5KP.js
-          adbfce49afb8813eb5346ba975e40100f7050dd1c058eba40ce4e4e53bb03dec  dist/index.html
-          SHA256
-          find dist -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | diff -u "$expected" -
-
       - uses: actions/upload-pages-artifact@v5
         if: github.event_name != 'pull_request'
         with:
