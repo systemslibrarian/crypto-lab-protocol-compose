@@ -152,8 +152,14 @@ test('every card equality verdict follows the two hexes printed above it', async
     expect(row.a).not.toBe(row.b);
     expect(row.flaggedEqual).toBe(false);
     expect(row.label).not.toContain('identical');
-    expect(row.verdictClass).toContain(cardId === '#ex1-eam' ? 'badge-safe' : 'badge-observed');
+    expect(row.verdictClass).toContain('badge-observed');
   }
+  const exhibit = page.locator('section[aria-labelledby="ex1-title"]');
+  await expect(exhibit).toContainText('Collisions between different messages are possible');
+  await expect(page.locator('#ex1-eam .badge-observed')).toContainText('The tags differ in this pair');
+  const scan = await new AxeBuilder({ page }).include('section[aria-labelledby="ex1-title"]')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
   // Only MtE hides its tag inside the ciphertext; the other three publish one.
   expect(await text(page, '#ex1-mte .repeat-label')).toBe('ciphertext');
   for (const cardId of ['#ex1-etm', '#ex1-eam', '#ex1-aead']) {
@@ -180,7 +186,7 @@ test('identical messages leak through E&M alone, and the badge names the leak', 
     const row = await repeatRow(page, cardId);
     expect(row.a).not.toBe(row.b);
     expect(row.flaggedEqual).toBe(false);
-    expect(row.verdictClass).toContain(cardId === '#ex1-eam' ? 'badge-safe' : 'badge-observed');
+    expect(row.verdictClass).toContain('badge-observed');
   }
 });
 

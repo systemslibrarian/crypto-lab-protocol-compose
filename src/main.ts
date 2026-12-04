@@ -121,8 +121,9 @@ app.innerHTML = `
       <h2 id="ex1-title">Exhibit 1 — Three CBC/HMAC Orders and AES-GCM</h2>
       <p class="note">
         Seal <strong>two</strong> messages under each composition and compare their outputs. Try it
-        with <strong>different</strong> messages, then make them <strong>identical</strong>: anything
-        that turns equal only when the plaintexts match is an equality leak an eavesdropper can read.
+        with <strong>different</strong> messages, then make them <strong>identical</strong>. The E&amp;M
+        card repeats a visible tag for identical message bytes under the same MAC key. A matching
+        tag is evidence of repetition. Collisions between different messages are possible.
       </p>
       <p class="note">Shared URLs include technique and checklist selections. Message text stays in this tab.</p>
       <div class="msg-pair">
@@ -570,7 +571,7 @@ async function runExhibit1(
     ${repeatRow('tag', eamA.tag, eamB.tag)}
     ${eamTagRepeats
       ? badge('danger', sameMessage ? 'Identical tags: equal messages repeat this tag under the same key' : 'The tags match, even though the inputs differ')
-      : badge('safe', 'different messages → different tags (send equal ones to leak)')}
+      : badge('observed', 'The tags differ in this pair')}
     <p class="note">Visible ciphertext lengths in bytes: A = ${eamA.ciphertext.length}, B = ${eamB.ciphertext.length}. This excludes the IV and tag. The verifier needs the plaintext to check its tag.</p>
   `);
 

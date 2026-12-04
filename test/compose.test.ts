@@ -81,6 +81,18 @@ describe('tamper detection', () => {
   });
 });
 
+it('repeats the published HMAC-SHA-256 tag for identical bytes in E&M', async () => {
+  const suite = await createSuite();
+  suite.hmacKey = await crypto.subtle.importKey(
+    'raw', new Uint8Array(20).fill(0x0b), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'],
+  );
+  const expected = 'b0344c61d8db38535ca8afceaf0bf12b881dc200c9833da726e9376c2e32cff7';
+  const a = await sealEAndM(suite, 'Hi There');
+  const b = await sealEAndM(suite, 'Hi There');
+  expect(Buffer.from(a.tag).toString('hex')).toBe(expected);
+  expect(b.tag).toEqual(a.tag);
+});
+
 describe('timing-demo tag fixture', () => {
   it('uses a real deterministic HMAC-SHA-256 output with explicit truncation', async () => {
     const suite = await createSuite();

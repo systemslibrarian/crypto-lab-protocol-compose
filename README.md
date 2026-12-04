@@ -29,7 +29,7 @@ The demo lets you encrypt a live message across composition modes and inspect re
 The public-key exhibit assumes trusted bindings between identities and public keys. Signature verification checks bytes against a key; it does not establish human authorship by itself. Neither composition order is inherently broken: the complete protocol and identity bindings matter.
 
 - MtE padding oracle exposure: decryption happens before MAC verification, so padding validity can become an oracle that leaks plaintext bytes.
-- E&M plaintext-correlation leak: MACing plaintext separately reveals repeated plaintexts whenever the same MAC key is used, including across sessions that share that key.
+- E&M plaintext-correlation leak: MACing plaintext separately repeats the visible tag whenever identical plaintext bytes use the same MAC key, including across sessions that share it. A matching tag is evidence of repetition. Different inputs can collide in the 256-bit tag space. [RFC 2104 §2](https://www.rfc-editor.org/rfc/rfc2104.html#section-2) defines HMAC.
 - TLS CBC timing side-channel (Lucky Thirteen): small processing differences during CBC record handling leak information about plaintext and padding validity.
 - TLS 1.0 BEAST-era CBC composition weakness: CBC record chaining and composition details enabled practical chosen-plaintext attacks.
 - Implementation pitfall in verification order: checking authenticity after decryption recreates oracle surfaces even if AES and HMAC are individually correct.
