@@ -541,10 +541,10 @@ async function runExhibit1(
   // running, these packets describe retired inputs and must never repaint them.
   if (!isCurrent()) return;
 
-  const sameMessage = messageA === messageB;
+  const sameMessage = toHex(utf8(messageA)) === toHex(utf8(messageB));
   const equalHint = sameMessage
-    ? 'A and B are identical — watch which mode gives it away.'
-    : 'A and B differ. Try “Make B identical to A”.';
+    ? 'A and B are identical after UTF-8 encoding. Compare how the modes report it.'
+    : 'A and B differ after UTF-8 encoding. Try “Make B identical to A”.';
 
   const mteCiphertextRepeats = toHex(mteA.ciphertext) === toHex(mteB.ciphertext);
   renderCardBody(document.querySelector('#ex1-mte'), `
@@ -570,7 +570,7 @@ async function runExhibit1(
     <p class="attacker-view">Attacker sees: <code>iv + ciphertext + tag</code>. Tag = ${gloss('HMAC', 'a MAC built from a hash (here SHA-256): a keyed fingerprint over its input')}(plaintext) — equal plaintexts under the same MAC key give the <em>same</em> tag.</p>
     ${repeatRow('tag', eamA.tag, eamB.tag)}
     ${eamTagRepeats
-      ? badge('danger', sameMessage ? 'Identical tags: equal messages repeat this tag under the same key' : 'The tags match, even though the inputs differ')
+      ? badge('danger', sameMessage ? 'Identical tags: equal message bytes repeat this tag under the same key' : 'The tags match for different message bytes')
       : badge('observed', 'The tags differ in this pair')}
     <p class="note">Visible ciphertext lengths in bytes: A = ${eamA.ciphertext.length}, B = ${eamB.ciphertext.length}. This excludes the IV and tag. The verifier needs the plaintext to check its tag.</p>
   `);
@@ -600,9 +600,22 @@ const ex1MessageA = document.querySelector<HTMLTextAreaElement>('#ex1-a');
 const ex1MessageB = document.querySelector<HTMLTextAreaElement>('#ex1-b');
 let ex1Revision = 0;
 if (ex1Run && ex1MessageA && ex1MessageB) {
+  const clearSeal = (message: string): void => {
+    for (const id of ['#ex1-mte', '#ex1-etm', '#ex1-eam', '#ex1-aead']) {
+      renderCardBody(document.querySelector<HTMLElement>(id), '');
+    }
+    const hint = document.querySelector<HTMLElement>('#ex1-hint');
+    if (hint) hint.textContent = message;
+  };
+  const retractSeal = (): void => {
+    ex1Revision += 1;
+    clearSeal('Messages changed — press “Seal both in every mode” to re-seal.');
+  };
+
   ex1Run.addEventListener('click', async () => {
     const revision = ++ex1Revision;
     ex1Run.disabled = true;
+    clearSeal('Sealing both messages…');
     writeState();
     try {
       const suite = await suitePromise;
@@ -612,6 +625,7 @@ if (ex1Run && ex1MessageA && ex1MessageB) {
       await runExhibit1(suite, messageA, messageB, () => revision === ex1Revision);
     } catch (e) {
       console.error('Exhibit 1 error:', e);
+      if (revision === ex1Revision) clearSeal('Sealing failed. No current comparison. Press Seal both in every mode to retry.');
     } finally {
       ex1Run.disabled = false;
     }
@@ -619,25 +633,12 @@ if (ex1Run && ex1MessageA && ex1MessageB) {
   if (ex1Match) {
     ex1Match.addEventListener('click', () => {
       ex1MessageB.value = ex1MessageA.value;
-      ex1Run.click();
+      if (ex1Run.disabled) retractSeal();
+      else ex1Run.click();
     });
   }
 
-  // Retract a finished seal as soon as either message is edited. The cards and
-  // the hint are verdicts about the text that was actually sealed, so leaving
-  // them standing claimed "A and B are identical — watch which mode gives it
-  // away" (and E&M's "identical tag" risk badge) over two textareas the reader
-  // could see were different. Exhibit 3 already clears on a config change.
-  const retractSeal = (): void => {
-    ex1Revision += 1;
-    for (const id of ['#ex1-mte', '#ex1-etm', '#ex1-eam', '#ex1-aead']) {
-      renderCardBody(document.querySelector<HTMLElement>(id), '');
-    }
-    const hint = document.querySelector<HTMLElement>('#ex1-hint');
-    if (hint) {
-      hint.textContent = 'Messages changed — press “Seal both in every mode” to re-seal.';
-    }
-  };
+  // Edits invalidate the comparison even while the older seal is still running.
   ex1MessageA.addEventListener('input', retractSeal);
   ex1MessageB.addEventListener('input', retractSeal);
 }

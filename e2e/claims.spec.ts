@@ -179,7 +179,7 @@ test('identical messages leak through E&M alone, and the badge names the leak', 
   expect(eam.flaggedEqual).toBe(true);
   expect(eam.label).toContain('identical across A and B');
   expect(eam.verdictClass).toContain('badge-danger');
-  expect(eam.verdict).toContain('equal messages repeat this tag');
+  expect(eam.verdict).toContain('equal message bytes repeat this tag');
 
   // Everything else stays different, because a fresh random IV/nonce feeds it.
   for (const cardId of ['#ex1-mte', '#ex1-etm', '#ex1-aead']) {
@@ -228,6 +228,66 @@ test('editing while Exhibit 1 WebCrypto is in flight cannot resurrect retired ca
   for (const cardId of ['#ex1-mte', '#ex1-etm', '#ex1-eam', '#ex1-aead']) {
     await expect(page.locator(`${cardId} .card-body`)).toBeEmpty();
   }
+});
+
+test('a failed Exhibit 1 replacement leaves no current cards and can be retried', async ({ page }) => {
+  await page.evaluate(() => {
+    const original = crypto.subtle.encrypt.bind(crypto.subtle);
+    const release = new Promise<void>(resolve => {
+      window.addEventListener('fail-classroom-seal', () => {
+        crypto.subtle.encrypt = original;
+        resolve();
+      }, { once: true });
+    });
+    crypto.subtle.encrypt = async () => {
+      await release;
+      throw new Error('Synthetic sealing failure');
+    };
+  });
+  const run = page.locator('#ex1-run');
+  const hint = page.locator('#ex1-hint');
+  const cards = page.locator('#ex1-mte .card-body');
+  await run.click();
+  await expect(hint).toContainText('Sealing both messages');
+  await expect(cards).toBeEmpty();
+  await page.evaluate(() => window.dispatchEvent(new Event('fail-classroom-seal')));
+  await expect(run).toBeEnabled();
+  await expect(hint).toContainText('Sealing failed. No current comparison.');
+  await expect(cards).toBeEmpty();
+  await run.click();
+  await expect(hint).toContainText('A and B differ after UTF-8 encoding');
+  await expect(cards.locator('.badge').first()).toBeVisible();
+});
+
+test('the Match edit retires an in-flight Exhibit 1 comparison', async ({ page }) => {
+  await page.evaluate(() => {
+    const original = crypto.subtle.encrypt.bind(crypto.subtle);
+    const release = new Promise<void>(resolve => window.addEventListener('resume-classroom-seal', () => {
+      crypto.subtle.encrypt = original;
+      resolve();
+    }, { once: true }));
+    crypto.subtle.encrypt = async (...args) => {
+      await release;
+      return original(...args);
+    };
+  });
+  const run = page.locator('#ex1-run');
+  await run.click();
+  await page.locator('#ex1-match').click();
+  await page.evaluate(() => window.dispatchEvent(new Event('resume-classroom-seal')));
+  await expect(run).toBeEnabled();
+  await expect(page.locator('#ex1-hint')).toContainText('Messages changed');
+  await expect(page.locator('#ex1-eam .card-body')).toBeEmpty();
+});
+
+test('the Exhibit 1 equality verdict compares UTF-8 bytes', async ({ page }) => {
+  await page.evaluate(() => {
+    document.querySelector<HTMLTextAreaElement>('#ex1-a')!.value = String.fromCharCode(0xd800);
+    document.querySelector<HTMLTextAreaElement>('#ex1-b')!.value = '\uFFFD';
+  });
+  await page.locator('#ex1-run').click();
+  await expect(page.locator('#ex1-hint')).toContainText('A and B are identical after UTF-8 encoding');
+  await expect(page.locator('#ex1-eam .badge-danger')).toContainText('equal message bytes repeat this tag');
 });
 
 // ---------------------------------------------------------------------------

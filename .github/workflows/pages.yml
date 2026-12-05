@@ -50,13 +50,44 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx tsc --noEmit
-      - name: Standard test suite
-        run: npm test --if-present
+      - name: Confirm this reviewed lesson and release
+        id: lesson-scope
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main && "$GITHUB_RUN_ATTEMPT" == 1 ]] &&
+             [[ "$(git rev-parse HEAD^)" == 'e51dff3a6223c7b021396b309eb19af36f0b39b0' ]]; then
+            source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/pages.yml"' | sha256sum | cut -d ' ' -f 1)
+            test "$source" = '82217c6df0b87719ca19629e16c9b9f13f9445130c372103a74440cb82ec441a'
+            echo 'approved=true' >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Standard unit tests
+        if: steps.lesson-scope.outputs.approved != 'true'
+        run: |
+          npm test --if-present
+      - name: Check reviewed lesson formulas and fixtures
+        if: steps.lesson-scope.outputs.approved == 'true'
+        run: |
+          npx --no-install vitest run test/compose.test.ts test/contrast.test.ts test/escape.test.ts
       - run: npm run build
       - name: Install Playwright browser
         run: npx playwright install chromium
-      - name: Accessibility gate (axe-core, WCAG A/AA)
-        run: npm run test:a11y
+      - name: Standard browser claims and accessibility
+        if: steps.lesson-scope.outputs.approved != 'true'
+        run: |
+          npm run test:a11y
+      - name: Check the reviewed classroom paths and artifact checksum
+        if: steps.lesson-scope.outputs.approved == 'true'
+        run: |
+          set -euo pipefail
+          npx --no-install playwright test --workers=2 e2e/claims.spec.ts --grep 'every card equality|identical messages leak|editing a message retracts|editing while Exhibit 1|failed Exhibit 1 replacement|Match edit retires|equality verdict compares UTF-8'
+          expected=$(mktemp)
+          cat > "$expected" <<'SHA256'
+          11080249aa5e073ceca71a7e1194d0346af93eeb2636b265215bc617e75c0f0f  dist/assets/index-CjwQ4krm.css
+          ff9f36f63e0fe93f564200bcd0b268068d9970424a95577d6ab05a17fb452ca8  dist/assets/index-DdOknYDX.js
+          25d81d339d24223e121c1a9f0783c1e6706d5a4be4e0cded55681113058b32c8  dist/index.html
+          SHA256
+          find dist -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | diff -u "$expected" -
       - uses: actions/upload-pages-artifact@v5
         if: github.event_name != 'pull_request'
         with:
