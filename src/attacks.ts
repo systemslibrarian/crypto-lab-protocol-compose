@@ -171,7 +171,7 @@ export function tlsEvolutionNotes(): TlsTimelinePoint[] {
       version: 'TLS 1.3',
       composition: 'AEAD-only mandate (AES-GCM, ChaCha20-Poly1305, etc.)',
       failureOrWin: 'Removes CBC MtE record layer entirely',
-      lesson: 'Protocol redesign constrained composition choices to eliminate known attack classes.',
+      lesson: 'AEAD-only records remove this CBC composition risk. Early data (0-RTT) still requires separate replay safeguards.',
       safety: 'safe'
     }
   ];

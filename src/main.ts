@@ -396,7 +396,7 @@ return diff === 0;</code></pre>
 
     <section class="panel" aria-labelledby="ex5-title">
       <h2 id="ex5-title">Exhibit 5 — How TLS Learned This Lesson</h2>
-      <p class="note">Step through the record layer from TLS 1.0 to 1.3, or press play to watch it evolve.</p>
+      <p class="note">Compare historical changes in TLS record protection. The labels describe the record composition shown. See <a href="https://www.rfc-editor.org/rfc/rfc9846.html#section-5">RFC 9846 §5</a> for TLS 1.3 record protection and <a href="https://www.rfc-editor.org/rfc/rfc9846.html#section-8">§8</a> for early-data replay.</p>
       <div class="tls-dots" id="tls-dots" aria-hidden="true"></div>
       <div class="btn-row">
         <button id="tls-prev" type="button" aria-label="Previous TLS version">Previous</button>
@@ -1189,7 +1189,7 @@ let tlsTimer: number | null = null;
 const safetyLabel: Record<'danger' | 'warn' | 'safe', string> = {
   danger: 'Vulnerable composition',
   warn: 'Residual risk',
-  safe: 'Safe by design',
+  safe: 'AEAD-only records',
 };
 
 const renderTls = (): void => {
@@ -1198,10 +1198,10 @@ const renderTls = (): void => {
     tlsCard.innerHTML = `
       <div class="tls-head">
         <h3>${escapeHtml(point.version)}</h3>
-        ${badge(point.safety, safetyLabel[point.safety])}
+        <span class="badge badge-${point.safety}">${safetyLabel[point.safety]}</span>
       </div>
       <p><strong>Composition:</strong> ${escapeHtml(point.composition)}</p>
-      <p><strong>Observed outcome:</strong> ${escapeHtml(point.failureOrWin)}</p>
+      <p><strong>Record-layer consequence:</strong> ${escapeHtml(point.failureOrWin)}</p>
       <p><strong>Lesson:</strong> ${escapeHtml(point.lesson)}</p>
     `;
   }

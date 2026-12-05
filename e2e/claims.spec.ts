@@ -642,8 +642,15 @@ test('the TLS walkthrough steps danger -> warn -> safe, dot matching badge', asy
     seen.push(safety);
     const version = await text(page, '#tls-card h3');
     expect(version).toMatch(/^TLS /);
-    for (const field of ['Composition:', 'Observed outcome:', 'Lesson:']) {
+    for (const field of ['Composition:', 'Record-layer consequence:', 'Lesson:']) {
       await expect(page.locator('#tls-card')).toContainText(field);
+    }
+    if (step === 2) {
+      await expect(page.locator('#tls-card .badge')).toHaveText('AEAD-only records');
+      await expect(page.locator('#tls-card')).toContainText('Early data (0-RTT) still requires separate replay safeguards.');
+      const axe = await new AxeBuilder({ page }).include('section[aria-labelledby="ex5-title"]')
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+      expect(axe.violations).toEqual([]);
     }
     await page.locator('#tls-next').click();
   }

@@ -40,7 +40,7 @@ The public-key exhibit assumes trusted bindings between identities and public ke
 
 - TLS 1.0: chained each CBC record's IV from the previous record, creating the predictable-IV condition exploited by BEAST.
 - TLS 1.1/1.2 CBC suites: use explicit IVs, which remove that TLS 1.0 condition, but legacy decrypt-first MtE retains timing risk such as Lucky Thirteen. Eligible CBC suites can negotiate Encrypt-then-MAC under [RFC 7366](https://www.rfc-editor.org/rfc/rfc7366.html).
-- TLS 1.3: removed CBC record protection and mandates AEAD, demonstrating safer composition by design.
+- TLS 1.3: removed CBC record protection and mandates AEAD ([RFC 9846 §5](https://www.rfc-editor.org/rfc/rfc9846.html#section-5)). Early data (0-RTT) still requires replay safeguards ([§8](https://www.rfc-editor.org/rfc/rfc9846.html#section-8)).
 - SSH: its original binary packet format MACs the sequence number plus the unencrypted packet before encryption. Exhibit 1's equality leak is a deliberately simplified E&M model, not a wire-faithful SSH transcript.
 - BEAST and Lucky Thirteen case studies: concrete attacks that showed protocol composition, not primitive choice alone, determines security outcomes.
 
