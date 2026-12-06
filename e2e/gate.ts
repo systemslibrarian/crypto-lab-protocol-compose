@@ -964,13 +964,14 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   await expect(page.locator('#tls-play')).toHaveAttribute('aria-pressed', 'false');
   await scanAt('Exhibit 5 walkthrough paused');
 
-  // ── Exhibit 6 — all five checklist verdicts ───────────────────────────────
+  // ── Exhibit 6 — checklist verdicts ───────────────────────────────
   const VERDICTS: Array<[aead: string, etm: string, order: string, expected: RegExp]> = [
-    ['yes', 'yes', 'etm', /AEAD handles composition order/],
+    ['yes', 'yes', 'etm', /AEAD selected/],
     ['no', 'yes', 'etm', /Acceptable with care/],
     ['no', 'no', 'etm', /Order claimed, but not enforced/],
-    ['no', 'yes', 'eam', /Vulnerable — Encrypt-and-MAC/],
-    ['no', 'yes', 'mte', /Vulnerable — MAC-then-Encrypt/],
+    ['no', 'no', 'eam', /Vulnerable — Encrypt-and-MAC/],
+    ['no', 'no', 'mte', /Vulnerable — MAC-then-Encrypt/],
+    ['no', 'yes', 'mte', /Selections conflict/],
   ];
   for (const [aead, etm, order, expected] of VERDICTS) {
     await page.locator('#chk-aead').selectOption(aead);

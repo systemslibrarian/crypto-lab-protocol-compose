@@ -690,15 +690,17 @@ test('the checklist reaches every verdict it can give, naming the cause', async 
     aead: string;
     etm: string;
     order: string;
-    kind: 'safe' | 'warn' | 'danger';
+    kind: 'observed' | 'warn' | 'danger';
     verdict: string;
     cause: RegExp;
   }> = [
-    { aead: 'yes', etm: 'yes', order: 'etm', kind: 'safe', verdict: 'AEAD handles composition order', cause: /nonce/ },
+    { aead: 'yes', etm: 'yes', order: 'etm', kind: 'observed', verdict: 'AEAD selected', cause: /nonce/ },
     { aead: 'no', etm: 'yes', order: 'etm', kind: 'warn', verdict: 'Acceptable with care', cause: /constant-time tag comparison/ },
-    { aead: 'no', etm: 'no', order: 'etm', kind: 'danger', verdict: 'Order claimed, but not enforced', cause: /decrypt-first oracle/ },
-    { aead: 'no', etm: 'yes', order: 'eam', kind: 'danger', verdict: 'Vulnerable — Encrypt-and-MAC', cause: /reveals repeated messages/ },
-    { aead: 'no', etm: 'yes', order: 'mte', kind: 'danger', verdict: 'Vulnerable — MAC-then-Encrypt', cause: /padding-oracle surface/ },
+    { aead: 'no', etm: 'no', order: 'etm', kind: 'danger', verdict: 'Order claimed, but not enforced', cause: /Distinguishable failures or timing/ },
+    { aead: 'no', etm: 'no', order: 'eam', kind: 'danger', verdict: 'Vulnerable — Encrypt-and-MAC', cause: /reveals repeated messages/ },
+    { aead: 'no', etm: 'no', order: 'mte', kind: 'danger', verdict: 'Vulnerable — MAC-then-Encrypt', cause: /padding-oracle surface/ },
+    { aead: 'no', etm: 'yes', order: 'eam', kind: 'warn', verdict: 'Selections conflict', cause: /must decrypt first/ },
+    { aead: 'no', etm: 'yes', order: 'mte', kind: 'warn', verdict: 'Selections conflict', cause: /must decrypt first/ },
   ];
 
   for (const scenario of cases) {
@@ -713,13 +715,12 @@ test('the checklist reaches every verdict it can give, naming the cause', async 
     await expect(page.locator('#chk-output .note')).toHaveText(scenario.cause);
   }
 
-  // AEAD short-circuits the ordering questions rather than contradicting them:
-  // the same "safe" verdict stands even with the worst order selected.
+  // The AEAD card reports the selected construction, with separate requirements.
   await page.selectOption('#chk-aead', 'yes');
   await page.selectOption('#chk-etm', 'no');
   await page.selectOption('#chk-order', 'mte');
   await page.locator('#chk-run').click();
-  await expect(page.locator('#chk-output .badge')).toHaveClass(/badge-safe/);
+  await expect(page.locator('#chk-output .badge')).toHaveClass(/badge-observed/);
 });
 
 test('CBC cards report visible lengths across the padding boundary', async ({ page }) => {
@@ -742,7 +743,7 @@ test('the checklist waits for evaluation and discards invalid shared options', a
   await expect(page.locator('#chk-output .badge')).toHaveCount(0);
   await expect(page.locator('#chk-output')).toContainText('Evaluate this design');
   await page.locator('#chk-run').click();
-  await expect(page.locator('#chk-output .badge')).toContainText('AEAD handles composition order');
+  await expect(page.locator('#chk-output .badge')).toContainText('AEAD selected');
   const { violations } = await new AxeBuilder({ page })
     .include('section[aria-labelledby="ex6-title"]')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
@@ -807,6 +808,7 @@ test('shareable settings round-trip without message contents', async ({ page, co
   await page.selectOption('#tmg-mode', 'ct');
   await page.selectOption('#chk-order', 'eam');
   await page.selectOption('#chk-aead', 'no');
+  await page.selectOption('#chk-etm', 'no');
 
   const hash = await page.evaluate(() => location.hash);
   const params = new URLSearchParams(hash.slice(1));

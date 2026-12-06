@@ -407,8 +407,8 @@ return diff === 0;</code></pre>
     </section>
 
     <section class="panel" aria-labelledby="ex6-title">
-      <h2 id="ex6-title">Exhibit 6 — Score Your Own Protocol</h2>
-      <p class="note">Answer for a design you are reviewing and see where it lands.</p>
+      <h2 id="ex6-title">Exhibit 6 — Review Record Composition</h2>
+      <p class="note">Check the record composition and verification order. Evaluate key and nonce allocation, authenticated context, and replay handling separately.</p>
       <label for="chk-aead">Are you using AEAD (e.g. AES-GCM, ChaCha20-Poly1305)?</label>
       <select id="chk-aead">
         <option value="yes">Yes</option>
@@ -1277,13 +1277,13 @@ if (chkRun && chkAead && chkEtm && chkOrder && chkOutput) {
     const usesEtm = chkEtm.value === 'yes';
     const order = chkOrder.value;
 
-    let kind: 'safe' | 'warn' | 'danger';
+    let kind: 'observed' | 'warn' | 'danger';
     let verdict: string;
     let reason: string;
 
     if (usesAead) {
-      kind = 'safe';
-      verdict = 'AEAD handles composition order';
+      kind = 'observed';
+      verdict = 'AEAD selected';
       reason = 'AEAD handles encryption and authentication. Define key and nonce allocation, authenticated context and replay handling separately. RFC 8439 uses a unique per-key nonce assigned by the protocol, such as with a counter. AES-GCM has distinct IV rules, including an approved bounded random construction.';
     } else if (order === 'etm' && usesEtm) {
       kind = 'warn';
@@ -1292,7 +1292,11 @@ if (chkRun && chkAead && chkEtm && chkOrder && chkOutput) {
     } else if (order === 'etm' && !usesEtm) {
       kind = 'danger';
       verdict = 'Order claimed, but not enforced';
-      reason = 'You selected Encrypt-then-MAC but said the MAC is not verified before decryption. That reintroduces the decrypt-first oracle — verify the tag first or the order buys you nothing.';
+      reason = 'You selected Encrypt-then-MAC with decryption before verification. Distinguishable failures or timing can expose decryption behavior before authentication. Verify the tag before passing the ciphertext to the decryptor.';
+    } else if (usesEtm) {
+      kind = 'warn';
+      verdict = 'Selections conflict';
+      reason = 'The selected classroom composition verifies a MAC of the plaintext. The receiver must decrypt first to obtain that plaintext. Check which composition and verification order the design actually uses.';
     } else if (order === 'eam') {
       kind = 'danger';
       verdict = 'Vulnerable — Encrypt-and-MAC';
@@ -1300,7 +1304,7 @@ if (chkRun && chkAead && chkEtm && chkOrder && chkOutput) {
     } else {
       kind = 'danger';
       verdict = 'Vulnerable — MAC-then-Encrypt';
-      reason = 'Decrypting before checking the MAC exposes a padding-oracle surface (Exhibit 2). This is the order TLS spent two decades removing.';
+      reason = 'Decrypting before checking the MAC can expose a padding-oracle surface if padding failures are distinguishable (Exhibit 2).';
     }
 
     chkOutput.innerHTML = `

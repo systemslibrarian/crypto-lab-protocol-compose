@@ -12,7 +12,7 @@ Exhibit 7 extends the composition question to signatures and public-key encrypti
 - Use it for architecture decisions between EtM and AEAD, because the exhibits compare pre-decryption authentication versus decrypt-first workflows.
 - Use it in secure coding training, because the padding oracle runner demonstrates real bytewise recovery against MtE ciphertext.
 - Use it to evaluate protocol migration plans, because the TLS walkthrough maps CBC-era composition risk to TLS 1.3 AEAD-only design.
-- Use it to catch common composition mistakes, because the checklist scores unsafe ordering choices such as MtE and E&M.
+- Use the checklist to review the classroom record-composition choices and flag claims that conflict with their verification order.
 - Do NOT use it as a production messaging or transport security library — it is a teaching demo, not a hardened protocol stack.
 
 ## Live Demo
