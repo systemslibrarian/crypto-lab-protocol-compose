@@ -97,21 +97,22 @@ app.innerHTML = `
     <section class="panel intro" aria-labelledby="intro-title">
       <h2 id="intro-title">How to read this lab</h2>
       <p class="note">
-        <strong>Threat model:</strong> the attacker can read every byte you send, tamper with
-        ciphertexts in flight, and watch how the receiver reacts (accept / reject). They never see
-        the key. The question each exhibit asks: <em>does this composition leak anything anyway?</em>
+        <strong>Threat model:</strong> the attacker can observe transmitted bytes, alter or replay
+        records, and observe receiver responses. The secret keys stay private. Each example tests
+        a particular kind of leakage or protocol failure.
       </p>
       <p class="note new-here">
         <strong>New to this?</strong> A few words used throughout — hover or focus the dotted terms
-        for a one-line gloss. A ${gloss('MAC', 'message authentication code: a keyed fingerprint that proves a message was not altered')}
-        is a keyed fingerprint that proves a message was not altered. An
+        for a one-line gloss. A ${gloss('MAC', 'message authentication code: a tag that lets parties sharing a secret key check the authenticated bytes')}
+        lets parties sharing a secret key check the integrity of the bytes it covers.
+        Any holder of that key can generate a valid tag. Replay protection requires a separate protocol check. An
         ${gloss('IV', 'initialization vector: a mode input with construction-specific requirements')} or
         ${gloss('nonce', 'number used once: a value the construction may require to be unique per key')} is an input with a rule set by the algorithm. CBC encryption needs an unpredictable IV.
         RFC 8439 requires unique per-key nonces assigned by the protocol. ${gloss('AEAD', 'authenticated encryption with associated data: one primitive that encrypts and authenticates together')}
         is one primitive that encrypts and authenticates together.
       </p>
       <ul class="legend" aria-label="Badge legend">
-        <li>${badge('safe', 'no usable leak')}</li>
+        <li>${badge('safe', 'tested check passed')}</li>
         <li>${badge('warn', 'leaks metadata')}</li>
         <li>${badge('danger', 'recovers plaintext')}</li>
       </ul>
@@ -144,7 +145,7 @@ app.innerHTML = `
       <div class="three-grid">
         <article class="card" id="ex1-mte">
           <h3>MAC-then-Encrypt (MtE)</h3>
-          <p class="note">${gloss('MAC', 'message authentication code: a keyed fingerprint that proves a message was not altered')} the plaintext, append the tag, then encrypt both together.</p>
+          <p class="note">${gloss('MAC', 'message authentication code: a tag that lets parties sharing a secret key check the authenticated bytes')} the plaintext, append the tag, then encrypt both together.</p>
           <div class="card-body"></div>
         </article>
         <article class="card" id="ex1-etm">

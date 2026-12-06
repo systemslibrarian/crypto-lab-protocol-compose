@@ -39,3 +39,16 @@ test('the composition map scopes verify-first protection and cross-cutting leaka
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(scan.violations).toEqual([]);
 });
+
+test('the introduction scopes MAC authentication and the positive badge', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 850 });
+  await page.goto('.');
+  const intro = page.getByRole('region', { name: 'How to read this lab' });
+  await expect(intro).toContainText('can observe transmitted bytes, alter or replay records');
+  await expect(intro).toContainText('Any holder of that key can generate a valid tag.');
+  await expect(intro).toContainText('Replay protection requires a separate protocol check.');
+  await expect(intro.getByRole('list', { name: 'Badge legend' })).toContainText('tested check passed');
+  const scan = await new AxeBuilder({ page }).include('.intro')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});
