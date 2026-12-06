@@ -181,19 +181,15 @@ app.innerHTML = `
 
     <section class="panel spectrum" aria-labelledby="spectrum-title">
       <h2 id="spectrum-title">The three composition orders and the AEAD alternative</h2>
-      <p class="note">
-        The next four exhibits each attack one of these compositions. Read them against this map so
-        you can predict which order a given attack targets <em>before</em> you run it:
-      </p>
       <ol class="spectrum-list">
-        <li><span class="spectrum-tag spectrum-danger">MtE</span> decrypt-first — <strong>worst</strong>: opens a padding oracle (Exhibit 2).</li>
+        <li><span class="spectrum-tag spectrum-danger">MtE</span> decrypts before verifying. Distinguishable padding failures can expose an oracle (Exhibit 2).</li>
         <li><span class="spectrum-tag spectrum-warn">E&amp;M</span> leaks message <strong>equality</strong> (Exhibit 1, the tags that snapped equal).</li>
-        <li><span class="spectrum-tag spectrum-safe">EtM</span> <strong>safe with care</strong> — but only with a reviewed constant-time tag check (Exhibit 3).</li>
+        <li><span class="spectrum-tag spectrum-safe">EtM</span> verifies before decrypting. A protocol must authenticate the IV, ciphertext and record context and use a constant-time tag check.</li>
         <li><span class="spectrum-tag spectrum-safe">AEAD</span> <strong>handles composition order</strong> — nonce allocation, context and replay policy still belong to the protocol.</li>
       </ol>
       <p class="note">
-        A cross-cutting reminder: even the right order fails at a different seam — timing (Exhibit 3)
-        and compression (Exhibit 4) leak without touching the composition at all.
+        Tag comparison can leak timing (Exhibit 3). Compression can expose length even with AEAD.
+        Keep secrets separate from untrusted input during compression (Exhibit 4).
       </p>
     </section>
 
@@ -209,7 +205,7 @@ app.innerHTML = `
       <label for="oracle-mode">Composition under attack</label>
       <select id="oracle-mode">
         <option value="mte">MtE — verifier decrypts before checking the MAC (vulnerable)</option>
-        <option value="etm">EtM — verifier checks the MAC before decrypting (safe)</option>
+        <option value="etm">EtM — verify the MAC before decrypting</option>
       </select>
       <label for="oracle-message">Classroom message (kept out of the URL)</label>
       <input id="oracle-message" value="pay=bob;amt=1337" maxlength="64" />
@@ -834,7 +830,7 @@ if (oracleRun && oracleMode && oracleMessage && oracleVisual && oracleStatus) {
       renderCounter(oracleCounter, 0, 'oracle queries possible');
       oracleStatus.className = blocked ? 'status-line verdict-safe' : 'status-line';
       oracleStatus.textContent = blocked
-        ? '✓ EtM safe: the MAC covers the ciphertext and is checked first. The padding oracle has no surface to attack.'
+        ? '✓ This EtM receiver rejects the modified packet before decryption. The MAC covers the IV and ciphertext. This check addresses the displayed padding oracle.'
         : 'Unexpected result: EtM did not reject tampering early.';
     } catch (e) {
       if (isCurrent()) {
@@ -1282,8 +1278,8 @@ if (chkRun && chkAead && chkEtm && chkOrder && chkOutput) {
       reason = 'AEAD handles encryption and authentication. Define key and nonce allocation, authenticated context and replay handling separately. RFC 8439 uses a unique per-key nonce assigned by the protocol, such as with a counter. AES-GCM has distinct IV rules, including an approved bounded random construction.';
     } else if (order === 'etm' && usesEtm) {
       kind = 'warn';
-      verdict = 'Acceptable with care';
-      reason = 'Encrypt-then-MAC with the MAC verified before decryption is the safe non-AEAD order — but you must also use constant-time tag comparison (Exhibit 3) and a separate MAC key. Authenticate the IV, ciphertext and relevant framing in a defined encoding before decryption.';
+      verdict = 'Authenticates before decrypting';
+      reason = 'Encrypt-then-MAC checks the tag before decryption. Use a separate MAC key and constant-time tag comparison (Exhibit 3). Authenticate the IV, ciphertext and relevant framing in a defined encoding. Handle replay separately.';
     } else if (order === 'etm' && !usesEtm) {
       kind = 'danger';
       verdict = 'Order claimed, but not enforced';

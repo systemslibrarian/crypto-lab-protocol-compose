@@ -354,7 +354,7 @@ test.describe('padding oracle (reduced motion)', () => {
     await runOracle(page);
 
     await expect(page.locator('#oracle-status')).toHaveClass(/verdict-safe/);
-    await expect(page.locator('#oracle-status')).toContainText('EtM safe');
+    await expect(page.locator('#oracle-status')).toContainText('rejects the modified packet before decryption');
     // The cause is named: the MAC covers the ciphertext and is checked first.
     await expect(page.locator('#oracle-status')).toContainText('checked first');
     await expect(page.locator('#oracle-visual')).toContainText('rejected at the MAC');
@@ -695,7 +695,7 @@ test('the checklist reaches every verdict it can give, naming the cause', async 
     cause: RegExp;
   }> = [
     { aead: 'yes', etm: 'yes', order: 'etm', kind: 'observed', verdict: 'AEAD selected', cause: /nonce/ },
-    { aead: 'no', etm: 'yes', order: 'etm', kind: 'warn', verdict: 'Acceptable with care', cause: /constant-time tag comparison/ },
+    { aead: 'no', etm: 'yes', order: 'etm', kind: 'warn', verdict: 'Authenticates before decrypting', cause: /constant-time tag comparison/ },
     { aead: 'no', etm: 'no', order: 'etm', kind: 'danger', verdict: 'Order claimed, but not enforced', cause: /Distinguishable failures or timing/ },
     { aead: 'no', etm: 'no', order: 'eam', kind: 'danger', verdict: 'Vulnerable — Encrypt-and-MAC', cause: /reveals repeated messages/ },
     { aead: 'no', etm: 'no', order: 'mte', kind: 'danger', verdict: 'Vulnerable — MAC-then-Encrypt', cause: /padding-oracle surface/ },
