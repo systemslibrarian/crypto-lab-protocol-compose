@@ -284,32 +284,28 @@ app.innerHTML = `
     </section>
 
     <section class="panel" aria-labelledby="ex3-title">
-      <h2 id="ex3-title">Exhibit 3 — The Clock Never Lies: Timing Side-Channels</h2>
+      <h2 id="ex3-title">Exhibit 3 — Tag Comparison Work and Timing</h2>
       <p class="note">
-        Even Encrypt-then-MAC breaks if the tag check itself leaks. A comparison that
-        <strong>returns as soon as it hits a wrong byte</strong> runs longer the more leading bytes
-        are correct — so the time a rejection takes reveals how much of a forged tag is right, and the
-        whole tag falls out one byte at a time. That seam is a
-        <strong>non-constant-time tag comparison</strong> — a different bug from Lucky Thirteen,
-        which timed the MAC <em>computation</em> during CBC padding removal to recover plaintext. The
-        attacker below never reads the tag; it observes how much comparison work the model reports.
+        Encrypt-then-MAC still needs a tag verifier that avoids side-channel leakage. A comparison that
+        <strong>returns at the first mismatch</strong> may do different amounts of work on equal-length tags.
+        This example models comparison work. Lucky Thirteen concerns timing during CBC
+        record processing, including the MAC computation.
       </p>
       <label for="tmg-mode">Tag comparison under attack</label>
       <select id="tmg-mode">
         <option value="naive">Naive compare — bails at the first wrong byte (vulnerable)</option>
-        <option value="ct">Fixed-work compare model — always scans every byte (no modeled leak)</option>
+        <option value="ct">Fixed-work compare model — scans every byte of equal-length inputs</option>
       </select>
       <div class="crime-secret">
-        <span class="repeat-label">secret tag (the attacker cannot read this directly)</span>
+        <span class="repeat-label">Eight-byte truncated HMAC tag</span>
         <code id="tmg-secret"></code>
       </div>
       <button id="tmg-run" type="button" aria-describedby="tmg-status">Recover the tag from comparison work</button>
       <p class="note tmg-legend">
-        <strong>Bar height = bytes inspected, a deterministic model of elapsed time.</strong>
-        For each position the wrong guesses stop at the same short height; the one correct guess makes
-        the compare run one byte further, so its bar edges taller — and that taller bar <em>is</em> the
-        modeled leak. This chart counts work rather than measuring noisy wall-clock time. The real
-        HMAC-SHA-256 output is shortened to eight bytes only to keep the teaching chart compact.
+        <strong>Bar height = bytes inspected in the model.</strong>
+        Early exit can make the count depend on where the first mismatch occurs. Identical counts can
+        still accompany different verification verdicts. The page computes HMAC-SHA-256 over
+        a fresh local challenge and shows an eight-byte truncation. The chart does not measure elapsed time.
       </p>
       <div class="oracle-output">
         <div id="tmg-visual" class="hex" aria-hidden="true"></div>
@@ -323,11 +319,10 @@ app.innerHTML = `
       <details class="explainer">
         <summary>Why does early-exit leak — and how does fixed work model the defense?</summary>
         <p class="note">
-          A byte-by-byte compare that <code>return</code>s on the first mismatch runs in time
-          proportional to the length of the correct prefix. Measure that time across many guesses and
-          the correct next byte is the one whose comparison runs one step longer. The fix never
-          branches on the secret: it ORs together every byte difference and always scans the whole
-          tag, so the modeled work is identical whatever you feed it.
+          With equal-length inputs, a comparison that returns at the first difference can inspect
+          fewer bytes than a complete comparison. The fixed-work model combines the differences
+          across all bytes of equal-length inputs. It rejects unequal lengths before comparing
+          bytes.
           This JavaScript exhibit models fixed work; production code should use a platform verifier or
           a reviewed constant-time primitive rather than infer wall-clock guarantees from this loop.
         </p>
@@ -336,7 +331,7 @@ app.innerHTML = `
           role="region"
           tabindex="0"
           aria-label="Leaking and fixed-work tag comparison models, side by side"
-        ><code>// leaks: stops early, time ∝ correct prefix length
+        ><code>// equal-length inputs: early exit can vary the modeled work
 for (let i = 0; i &lt; tag.length; i++)
   if (a[i] !== tag[i]) return false;   // ← the timing tell
 return true;
