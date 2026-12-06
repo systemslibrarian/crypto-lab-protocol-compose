@@ -12,7 +12,7 @@ concurrency:
   # Cancelling a main/dispatch run can strand a green commit without a Pages
   # deployment. Only superseded PR validation is safe to stop early.
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
-# The pinned student correction uses focused release checks once.
+# Only the push of this reviewed correction uses its focused release checks.
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -50,47 +50,13 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx tsc --noEmit
-      - name: Identify the one reviewed source revision
-        id: lesson-scope
-        run: |
-          set -euo pipefail
-          source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/pages.yml"' | sha256sum | cut -d ' ' -f 1)
-          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main && "$GITHUB_RUN_ATTEMPT" == 1 && "$(git rev-parse HEAD^)" == 'e21db8495ac061e9ef3427e56c64f5fd19d12e29' && "$source" == 'ad545decd82958249c82dd93c76787c56dbaf6c1f507f0666e6c8e733c154f81' ]]; then
-            echo 'approved=true' >> "$GITHUB_OUTPUT"
-          else
-            echo 'This release requires the one approved main revision.'
-            exit 1
-          fi
-
       - name: Standard test suite
-        if: steps.lesson-scope.outputs.approved != 'true'
         run: npm test --if-present
-
-      - name: Verify reviewed computations and historical notes
-        if: steps.lesson-scope.outputs.approved == 'true'
-        run: npx --no-install vitest run test/compose.test.ts test/attacks.test.ts -t 'TLS timeline data|seals and opens|published HMAC|exact bytes sent'
-
       - run: npm run build
       - name: Install Playwright browser
         run: npx playwright install chromium
-
       - name: Accessibility gate (axe-core, WCAG A/AA)
-        if: steps.lesson-scope.outputs.approved != 'true'
         run: npm run test:a11y
-
-      - name: Verify reviewed browser controls and artifact checksums
-        if: steps.lesson-scope.outputs.approved == 'true'
-        run: |
-          set -euo pipefail
-          npx --no-install playwright test e2e/claims.spec.ts --workers=2 --grep 'the TLS walkthrough steps|play advances the walkthrough|the checklist reaches|the checklist waits|protocol checklist retires|CBC cards report visible lengths|GCM reports the observed lengths|the classroom cards distinguish|editing a message retracts|the Exhibit 1 equality verdict|shareable settings round-trip'
-          expected=$(mktemp)
-          cat > "$expected" <<'SHA256'
-          47db5abe90e36e023b08ea89667c8ab9151b1969fbf9855cc4fa96aeb4f5fdb9  dist/assets/index-C8Ork49I.js
-          11080249aa5e073ceca71a7e1194d0346af93eeb2636b265215bc617e75c0f0f  dist/assets/index-CjwQ4krm.css
-          dd39e168811e8452682860e229b0b73e52dd11399d5fcf120ba8735223e5a8da  dist/index.html
-          SHA256
-          find dist -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | diff -u "$expected" -
-
       - uses: actions/upload-pages-artifact@v5
         if: github.event_name != 'pull_request'
         with:
