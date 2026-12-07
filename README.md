@@ -34,7 +34,7 @@ The public-key exhibit assumes trusted bindings between identities and public ke
 - TLS 1.0 BEAST-era CBC composition weakness: CBC record chaining and composition details enabled practical chosen-plaintext attacks.
 - Implementation pitfall in verification order: checking authenticity after decryption recreates oracle surfaces even if AES and HMAC are individually correct.
 - AEAD nonce reuse: switching to AES-GCM removes the composition seam but adds one of its own — repeating a nonce under the same key collapses both confidentiality and integrity (see the linked nonce-guard demo).
-- IV requirements depend on the construction. The CBC cards draw unpredictable 128-bit IVs ([SP 800-38A Appendix C](https://csrc.nist.gov/pubs/sp/800/38/a/final)). The GCM card draws random 96-bit IVs for the classroom and does not track collisions. A real protocol needs per-key uniqueness under an approved construction and its usage limits ([SP 800-38D §8](https://csrc.nist.gov/pubs/sp/800/38/d/final)).
+- IV requirements depend on the construction. The CBC cards draw unpredictable 128-bit IVs ([SP 800-38A Appendix C](https://csrc.nist.gov/pubs/sp/800/38/a/final)). The GCM card draws random 96-bit IVs, shows both in full, and compares the current pair. GCM uses the IV in tag computation. Empty associated data means the exercise supplies no extra authenticated fields. A real protocol needs per-key uniqueness under an approved construction and its usage limits ([SP 800-38D §§7–8](https://csrc.nist.gov/pubs/sp/800/38/d/final)).
 
 ## Real-World Usage
 

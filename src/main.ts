@@ -108,7 +108,7 @@ app.innerHTML = `
         Any holder of that key can generate a valid tag. Replay protection requires a separate protocol check. An
         ${gloss('IV', 'initialization vector: a mode input with construction-specific requirements')} or
         ${gloss('nonce', 'number used once: a value the construction may require to be unique per key')} is an input with a rule set by the algorithm. CBC encryption needs an unpredictable IV.
-        RFC 8439 requires unique per-key nonces assigned by the protocol. ${gloss('AEAD', 'authenticated encryption with associated data: one primitive that encrypts and authenticates together')}
+        RFC 8439 requires unique per-key nonces for ChaCha20-Poly1305. ${gloss('AEAD', 'authenticated encryption with associated data: one primitive that encrypts and authenticates together')}
         is one primitive that encrypts and authenticates together.
       </p>
       <ul class="legend" aria-label="Badge legend">
@@ -549,10 +549,10 @@ async function runExhibit1(
 
   const etmTagRepeats = toHex(etmA.tag) === toHex(etmB.tag);
   renderCardBody(document.querySelector('#ex1-etm'), `
-    <p class="attacker-view">Attacker sees: <code>iv + ciphertext + tag</code>. Tag = ${gloss('HMAC', 'a MAC built from a hash (here SHA-256): a keyed fingerprint over its input')}(iv‖ciphertext) — the tag is a fingerprint of the <em>ciphertext</em>, not the plaintext.</p>
+    <p class="attacker-view">Attacker sees: <code>iv + ciphertext + tag</code>. Tag = ${gloss('HMAC', 'a MAC built from a hash (here SHA-256): a keyed fingerprint over its input')}(iv‖ciphertext). It covers both the IV and the ciphertext.</p>
     ${repeatRow('tag', etmA.tag, etmB.tag)}
     ${etmTagRepeats
-      ? badge('warn', 'tag repeated (unexpected)')
+      ? badge('observed', 'The tags match in this pair')
       : badge('observed', 'The tags differ in this pair')}
     <p class="note">Visible ciphertext lengths in bytes: A = ${etmA.ciphertext.length}, B = ${etmB.ciphertext.length}. This excludes the IV and tag. The design verifies the tag before decryption. This comparison only seals.</p>
   `);
@@ -570,14 +570,15 @@ async function runExhibit1(
   const aeadIvRepeats = toHex(aeadA.iv) === toHex(aeadB.iv);
   const aeadTagRepeats = toHex(aeadA.tag) === toHex(aeadB.tag);
   renderCardBody(document.querySelector('#ex1-aead'), `
-    <p class="attacker-view">Attacker sees: <code>IV + ciphertext + tag</code>, all from one primitive.</p>
+    <p class="attacker-view">Attacker sees: <code>IV + ciphertext + tag</code>. The example chooses the IV and supplies it to GCM, which produces the ciphertext and tag.</p>
+    <p class="note gcm-iv-pair">IVs in full (12 bytes each)<br>Message A: <code>${toHex(aeadA.iv)}</code><br>Message B: <code>${toHex(aeadB.iv)}</code></p>
     ${repeatRow('tag', aeadA.tag, aeadB.tag)}
     ${aeadIvRepeats
       ? badge('warn', 'the same IV was used for both seals under this key')
       : badge('observed', 'the IVs differ in this pair')}
     ${badge('observed', 'only sealing was run here')}
     <p class="note">${aeadTagRepeats ? 'The tags match.' : 'The tags differ.'} Tag comparison alone does not establish IV uniqueness or rule out information leakage.</p>
-    <p class="note">Visible ciphertext lengths in bytes: A = ${aeadA.ciphertext.length}, B = ${aeadB.ciphertext.length}. This excludes the IV and tag. These seals use empty associated data. Authenticated opening returns plaintext only when verification succeeds.</p>
+    <p class="note">Visible ciphertext lengths in bytes: A = ${aeadA.ciphertext.length}, B = ${aeadB.ciphertext.length}. This excludes the IV and tag. These seals use empty associated data, so they bind no extra fields such as a record type or sequence number. GCM still uses the IV when computing its tag. Authenticated opening returns plaintext only when verification succeeds.</p>
   `);
 
   const hint = document.querySelector<HTMLElement>('#ex1-hint');

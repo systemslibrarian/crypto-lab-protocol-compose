@@ -1,6 +1,29 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
+test('the GCM card exposes the full IV evidence behind its comparison', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 850 });
+  await page.goto('.');
+  await page.locator('#ex1-a').fill('A');
+  await page.locator('#ex1-b').fill('é📚');
+  await page.getByRole('button', { name: 'Seal both in every mode' }).click();
+  const gcm = page.locator('#ex1-aead');
+  await expect(gcm).toContainText('A = 1, B = 6');
+  const ivs = gcm.locator('.gcm-iv-pair code');
+  await expect(ivs).toHaveCount(2);
+  const [a, b] = await ivs.allTextContents();
+  expect(a).toMatch(/^[0-9a-f]{24}$/);
+  expect(b).toMatch(/^[0-9a-f]{24}$/);
+  await expect(gcm).toContainText(a === b ? 'the same IV was used' : 'the IVs differ in this pair');
+  await expect(gcm).toContainText('GCM still uses the IV when computing its tag');
+  await expect(gcm).toContainText('only sealing was run here');
+  const { violations } = await new AxeBuilder({ page }).include('#ex1-aead')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(violations).toEqual([]);
+  await page.locator('#ex1-b').fill('');
+  await expect(ivs).toHaveCount(0);
+});
+
 test('the timing note scopes the truncated tag and equal-length work', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('.');
