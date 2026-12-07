@@ -75,3 +75,18 @@ test('the introduction scopes MAC authentication and the positive badge', async 
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(scan.violations).toEqual([]);
 });
+
+test('automatic sealing preserves lesson section links and strips legacy message links', async ({ page }) => {
+  await page.goto('./#ex6-title');
+  await expect(page.getByRole('heading', { name: /Exhibit 6/ })).toBeInViewport();
+  await expect(page.locator('#ex1-aead .card-body')).toContainText('ciphertext');
+  expect(new URL(page.url()).hash).toBe('#ex6-title');
+  await page.locator('#ex1-run').click();
+  await expect(page.locator('#ex1-aead .card-body')).toContainText('ciphertext');
+  expect(new URL(page.url()).hash).toBe('#ex6-title');
+
+  await page.goto('./?fixture=local#co=eam&a=classroom-message&omsg=other-classroom-message');
+  await expect(page.locator('#chk-order')).toHaveValue('eam');
+  expect(new URL(page.url()).hash).not.toContain('classroom-message');
+  expect(new URL(page.url()).search).toBe('?fixture=local');
+});

@@ -467,9 +467,9 @@ function writeState(): void {
 
 function applyStateFromUrl(): void {
   const params = new URLSearchParams(location.hash.slice(1));
-  if ([...params.keys()].length === 0) {
-    return;
-  }
+  const hasSettings = STATE_FIELDS.some(([key]) => params.has(key));
+  const hasLegacyMessage = ['a', 'b', 'omsg'].some(key => params.has(key));
+  if (!hasSettings && !hasLegacyMessage) return;
   applyingState = true;
   for (const [key, selector] of STATE_FIELDS) {
     const value = params.get(key);
@@ -479,6 +479,7 @@ function applyStateFromUrl(): void {
     }
   }
   applyingState = false;
+  writeState();
 }
 
 // Keep the URL fresh as controls change, so the address bar is always shareable.
@@ -609,7 +610,6 @@ if (ex1Run && ex1MessageA && ex1MessageB) {
     const revision = ++ex1Revision;
     ex1Run.disabled = true;
     clearSeal('Sealing both messages…');
-    writeState();
     try {
       const suite = await suitePromise;
       if (revision !== ex1Revision) return;
