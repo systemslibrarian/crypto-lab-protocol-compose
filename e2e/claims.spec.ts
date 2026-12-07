@@ -694,11 +694,11 @@ test('the checklist reaches every verdict it can give, naming the cause', async 
     verdict: string;
     cause: RegExp;
   }> = [
-    { aead: 'yes', etm: 'yes', order: 'etm', kind: 'observed', verdict: 'AEAD selected', cause: /nonce/ },
+    { aead: 'yes', etm: 'yes', order: 'etm', kind: 'observed', verdict: 'AEAD selected', cause: /separate-MAC selections apply to the non-AEAD designs/ },
     { aead: 'no', etm: 'yes', order: 'etm', kind: 'warn', verdict: 'Authenticates before decrypting', cause: /constant-time tag comparison/ },
     { aead: 'no', etm: 'no', order: 'etm', kind: 'danger', verdict: 'Order claimed, but not enforced', cause: /Distinguishable failures or timing/ },
     { aead: 'no', etm: 'no', order: 'eam', kind: 'danger', verdict: 'Vulnerable — Encrypt-and-MAC', cause: /reveals repeated messages/ },
-    { aead: 'no', etm: 'no', order: 'mte', kind: 'danger', verdict: 'Vulnerable — MAC-then-Encrypt', cause: /padding-oracle surface/ },
+    { aead: 'no', etm: 'no', order: 'mte', kind: 'warn', verdict: 'Decrypts before authenticating', cause: /can distinguish padding failures/ },
     { aead: 'no', etm: 'yes', order: 'eam', kind: 'warn', verdict: 'Selections conflict', cause: /must decrypt first/ },
     { aead: 'no', etm: 'yes', order: 'mte', kind: 'warn', verdict: 'Selections conflict', cause: /must decrypt first/ },
   ];
@@ -721,6 +721,10 @@ test('the checklist reaches every verdict it can give, naming the cause', async 
   await page.selectOption('#chk-order', 'mte');
   await page.locator('#chk-run').click();
   await expect(page.locator('#chk-output .badge')).toHaveClass(/badge-observed/);
+  await expect(page.locator('#chk-output .note')).toContainText('separate-MAC selections apply to the non-AEAD designs');
+  const result = await new AxeBuilder({ page }).include('section[aria-labelledby="ex6-title"]')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(result.violations).toEqual([]);
 });
 
 test('CBC cards report visible lengths across the padding boundary', async ({ page }) => {

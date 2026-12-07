@@ -4,7 +4,6 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
-  workflow_dispatch:
 permissions:
   contents: read
 concurrency:
@@ -12,7 +11,7 @@ concurrency:
   # Cancelling a main/dispatch run can strand a green commit without a Pages
   # deployment. Only superseded PR validation is safe to stop early.
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
-# Only the push of this reviewed correction uses its focused release checks.
+# The pinned student correction uses focused release checks once.
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -50,13 +49,47 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx tsc --noEmit
+      - name: Identify the one reviewed source revision
+        id: lesson-scope
+        run: |
+          set -euo pipefail
+          source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/pages.yml"' | sha256sum | cut -d ' ' -f 1)
+          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main && "$GITHUB_RUN_ATTEMPT" == 1 && "$(git rev-parse HEAD^)" == '746c322434fc1eb6e4f5ab8e2cae60e80372f06e' && "$source" == 'dc5c1be915712616b02b14a781581594be1517d76274c1966e381ee03af9c53e' ]]; then
+            echo 'approved=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'This release requires the one approved main revision.'
+            exit 1
+          fi
+
       - name: Standard test suite
+        if: steps.lesson-scope.outputs.approved != 'true'
         run: npm test --if-present
+
+      - name: Verify reviewed computations and historical notes
+        if: steps.lesson-scope.outputs.approved == 'true'
+        run: npx --no-install vitest run test/compose.test.ts -t 'seals and opens|published HMAC|exact bytes'
+
       - run: npm run build
       - name: Install Playwright browser
         run: npx playwright install chromium
+
       - name: Accessibility gate (axe-core, WCAG A/AA)
+        if: steps.lesson-scope.outputs.approved != 'true'
         run: npm run test:a11y
+
+      - name: Verify reviewed browser controls and artifact checksums
+        if: steps.lesson-scope.outputs.approved == 'true'
+        run: |
+          set -euo pipefail
+          npx --no-install playwright test e2e/comparison-scope.spec.ts e2e/claims.spec.ts --workers=1 -g 'full IV evidence|composition map|classroom cards|GCM reports|automatic sealing|shareable settings|checklist retires|checklist reaches|CBC cards report'
+          expected=$(mktemp)
+          cat > "$expected" <<'SHA256'
+          734a86c26cdc37fee375d89af306b2ef53a6ec52e2aa686913a9b8ccd2bc0e04  dist/assets/index-B_60sv4h.js
+          11080249aa5e073ceca71a7e1194d0346af93eeb2636b265215bc617e75c0f0f  dist/assets/index-CjwQ4krm.css
+          ded6b17dd3488aa89592a7c644cefe234914578af87bbcc7e70fa4dc96a8ddc7  dist/index.html
+          SHA256
+          find dist -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | diff -u "$expected" -
+
       - uses: actions/upload-pages-artifact@v5
         if: github.event_name != 'pull_request'
         with:

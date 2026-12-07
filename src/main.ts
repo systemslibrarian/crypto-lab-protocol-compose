@@ -1277,7 +1277,7 @@ if (chkRun && chkAead && chkEtm && chkOrder && chkOutput) {
     if (usesAead) {
       kind = 'observed';
       verdict = 'AEAD selected';
-      reason = 'AEAD handles encryption and authentication. Define key and nonce allocation, authenticated context and replay handling separately. RFC 8439 uses a unique per-key nonce assigned by the protocol, such as with a counter. AES-GCM has distinct IV rules, including an approved bounded random construction.';
+      reason = 'AEAD handles encryption and authentication in one primitive. The separate-MAC selections apply to the non-AEAD designs. Define key and nonce allocation, authenticated context and replay handling separately. RFC 8439 uses a unique per-key nonce assigned by the protocol, such as with a counter. AES-GCM has distinct IV rules, including an approved bounded random construction.';
     } else if (order === 'etm' && usesEtm) {
       kind = 'warn';
       verdict = 'Authenticates before decrypting';
@@ -1295,9 +1295,9 @@ if (chkRun && chkAead && chkEtm && chkOrder && chkOutput) {
       verdict = 'Vulnerable — Encrypt-and-MAC';
       reason = 'MACing the plaintext reveals repeated messages under the same MAC key (Exhibit 1) and still forces decrypt-before-verify. Not recommended for new designs.';
     } else {
-      kind = 'danger';
-      verdict = 'Vulnerable — MAC-then-Encrypt';
-      reason = 'Decrypting before checking the MAC can expose a padding-oracle surface if padding failures are distinguishable (Exhibit 2).';
+      kind = 'warn';
+      verdict = 'Decrypts before authenticating';
+      reason = 'This CBC design checks a MAC over the plaintext after decryption. It can expose a padding-oracle surface if an observer can distinguish padding failures (Exhibit 2). The checklist identifies the order and the condition to check.';
     }
 
     chkOutput.innerHTML = `

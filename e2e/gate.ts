@@ -967,10 +967,10 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   // ── Exhibit 6 — checklist verdicts ───────────────────────────────
   const VERDICTS: Array<[aead: string, etm: string, order: string, expected: RegExp]> = [
     ['yes', 'yes', 'etm', /AEAD selected/],
-    ['no', 'yes', 'etm', /Acceptable with care/],
+    ['no', 'yes', 'etm', /Authenticates before decrypting/],
     ['no', 'no', 'etm', /Order claimed, but not enforced/],
     ['no', 'no', 'eam', /Vulnerable — Encrypt-and-MAC/],
-    ['no', 'no', 'mte', /Vulnerable — MAC-then-Encrypt/],
+    ['no', 'no', 'mte', /Decrypts before authenticating/],
     ['no', 'yes', 'mte', /Selections conflict/],
   ];
   for (const [aead, etm, order, expected] of VERDICTS) {
