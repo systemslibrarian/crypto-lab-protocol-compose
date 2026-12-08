@@ -125,6 +125,8 @@ app.innerHTML = `
         with <strong>different</strong> messages, then make them <strong>identical</strong>. The E&amp;M
         card repeats a visible tag for identical message bytes under the same MAC key. A matching
         tag is evidence of repetition. Collisions between different messages are possible.
+        The verdict compares every byte. If a preview ends in an ellipsis, open its full
+        comparison to inspect the remaining bytes.
       </p>
       <p class="note">Shared URLs include technique and checklist selections. Message text stays in this tab.</p>
       <div class="msg-pair">
@@ -197,15 +199,16 @@ app.innerHTML = `
     <section class="panel" aria-labelledby="ex2-title">
       <h2 id="ex2-title">Exhibit 2 — The Padding Oracle, Live</h2>
       <p class="note">
-        An attacker who can tamper with ciphertext and see only "padding ok / padding bad" — any
-        such ${gloss('padding oracle', 'any yes/no signal about whether decrypted padding was valid')} — can
-        recover the entire plaintext <strong>one byte at a time, with no key</strong>. MtE leaves
-        that door open; EtM closes it. Switch modes and run it, then watch the diagram below play the
-        attack in step with the recovery.
+        In this CBC exercise the decrypt-first verifier lets repeated queries distinguish valid
+        padding from invalid padding. That signal is the
+        ${gloss('padding oracle', 'a signal that reveals whether decrypted padding was valid')}.
+        Decrypting first creates this risk when failures can be distinguished. The EtM verifier
+        shown checks the IV and ciphertext with the MAC before decryption, so modified packets
+        never reach its padding check. Switch modes to compare the two verifiers.
       </p>
       <label for="oracle-mode">Composition under attack</label>
       <select id="oracle-mode">
-        <option value="mte">MtE — verifier decrypts before checking the MAC (vulnerable)</option>
+        <option value="mte">MtE — decrypts first and exposes padding status in this model</option>
         <option value="etm">EtM — verify the MAC before decrypting</option>
       </select>
       <label for="oracle-message">Classroom message (kept out of the URL)</label>
@@ -502,12 +505,24 @@ const suitePromise = createSuite().catch((err) => {
 // ---------------------------------------------------------------------------
 
 function repeatRow(label: string, a: Uint8Array, b: Uint8Array): string {
-  const match = toHex(a) === toHex(b);
+  const maxPreviewBytes = 16;
+  const hexA = toHex(a);
+  const hexB = toHex(b);
+  const match = hexA === hexB;
+  const fullComparison = a.length > maxPreviewBytes || b.length > maxPreviewBytes
+    ? `<details class="repeat-full">
+        <summary>Full ${escapeHtml(label)} comparison</summary>
+        <div class="repeat-full-bytes">
+          <code>msg A (${a.length} bytes): ${hexA}</code>
+          <code>msg B (${b.length} bytes): ${hexB}</code>
+        </div>
+      </details>`
+    : '';
   return `<div class="repeat${match ? ' repeat-match' : ''}">
     <span class="repeat-label">${escapeHtml(label)}${match ? ' — identical across A and B' : ''}</span>
-    <code>msg A: ${shortHex(a)}</code>
-    <code>msg B: ${shortHex(b)}</code>
-  </div>`;
+    <code>msg A: ${shortHex(a, maxPreviewBytes)}</code>
+    <code>msg B: ${shortHex(b, maxPreviewBytes)}</code>
+  </div>${fullComparison}`;
 }
 
 function renderCardBody(card: HTMLElement | null, html: string): void {

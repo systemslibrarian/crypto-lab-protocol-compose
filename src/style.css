@@ -429,6 +429,12 @@ button:disabled {
   word-break: break-all;
 }
 
+.repeat-full-bytes {
+  display: grid;
+  gap: 0.25rem;
+  overflow-wrap: anywhere;
+}
+
 .takeaway {
   margin: 0;
   padding: 0.7rem 0.85rem;

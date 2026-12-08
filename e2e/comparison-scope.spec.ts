@@ -1,6 +1,43 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
+test('full comparison bytes are available beyond the previews', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 850 });
+  await page.goto('.');
+  await page.locator('#ex1-a').fill('Classroom message');
+  await page.getByRole('button', { name: 'Make B identical to A' }).click();
+  const card = page.locator('#ex1-eam');
+  const disclosure = card.locator('details');
+  await expect(disclosure).toHaveCount(1);
+  await expect(card.locator('.repeat code').first()).toHaveText(/^msg A: [0-9a-f]{32}…$/);
+  await disclosure.locator('summary').press('Enter');
+  const records = disclosure.locator('code');
+  await expect(records.first()).toBeVisible();
+  const [a, b] = await records.allTextContents();
+  expect(a).toMatch(/^msg A \(32 bytes\): [0-9a-f]{64}$/);
+  expect(b).toMatch(/^msg B \(32 bytes\): [0-9a-f]{64}$/);
+  expect(a.slice(-64)).toBe(b.slice(-64));
+  expect((await card.locator('.repeat code').first().innerText()).slice(7, -1))
+    .toBe(a.slice(-64, -32));
+  await expect(card).toContainText('Identical tags');
+  const scan = await new AxeBuilder({ page }).include('#ex1-eam')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+  expect(await card.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+  await page.locator('#ex1-b').fill('A different classroom message');
+  await expect(disclosure).toHaveCount(0);
+});
+
+test('the padding-oracle introduction names the distinguishable verifier signal', async ({ page }) => {
+  await page.goto('.');
+  const exhibit = page.getByRole('region', { name: 'Exhibit 2 — The Padding Oracle, Live' });
+  await expect(exhibit).toContainText('Decrypting first creates this risk when failures can be distinguished.');
+  await expect(exhibit).toContainText('checks the IV and ciphertext with the MAC before decryption');
+  await expect(exhibit.locator('#oracle-mode option[value="mte"]')).toHaveText(
+    'MtE — decrypts first and exposes padding status in this model',
+  );
+});
+
 test('the GCM card exposes the full IV evidence behind its comparison', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 850 });
   await page.goto('.');
