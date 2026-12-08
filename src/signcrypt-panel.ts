@@ -45,7 +45,19 @@ export async function wireSigncrypt(badge: (kind: 'safe' | 'warn' | 'danger', te
     else if (r.claimedSender !== sara.name) { kind = 'danger'; headline = 'SIGNATURE VALID, DECRYPTED — AND MISATTRIBUTED'; }
     else if (r.receiver !== ravi.name) { kind = 'danger'; headline = 'SIGNATURE VALID, DECRYPTED — AND FORWARDED'; }
     else { kind = mode === 'bound' ? 'safe' : 'warn'; headline = mode === 'bound' ? 'ACCEPTED — sender and recipient bound' : 'HONEST MESSAGE ACCEPTED — identities not bound'; }
-    const rows = (['signature', 'decryption', 'identity'] as const).map(k => `<li id="sc-${k}" data-state="${r[k].ok === null ? 'skipped' : r[k].ok ? 'pass' : 'fail'}"><strong>${k}: ${r[k].ok === null ? 'NOT CHECKED' : r[k].ok ? 'PASS' : 'FAIL'}</strong> — ${escape(r[k].detail)}</li>`).join('');
+    // A permissive policy can accept a packet without checking identity binding.
+    const identity = mode !== 'bound' && r.identity.ok === true
+      ? { ok: null, detail: 'This mode has no signed recipient to check.' }
+      : r.identity.ok === true && r.signature.ok !== true
+        ? { ok: null, detail: 'The labels match, but the signature did not verify.' }
+        : r.identity;
+    const checks = { signature: r.signature, decryption: r.decryption, identity };
+    const rows = (['signature', 'decryption', 'identity'] as const).map(k => {
+      const { ok, detail } = checks[k];
+      const state = ok === null ? 'skipped' : ok ? 'pass' : 'fail';
+      const verdict = ok === null ? 'NOT CHECKED' : ok ? 'PASS' : 'FAIL';
+      return `<li id="sc-${k}" data-state="${state}"><strong>${k}: ${verdict}</strong> — ${escape(detail)}</li>`;
+    }).join('');
     el('sc-results').innerHTML = `<ul>${rows}</ul><div id="sc-conclusion">${badge(kind, headline)}</div><p id="sc-belief">${escape(r.receiver)} ${r.accepted ? 'believes' : 'rejects the claim'}: ${escape(r.claimedSender)} wrote this${mode !== 'ets' ? ' to ' + escape(r.receiver) : ''}. Signature checked under ${escape(r.verifiedSigner || 'no key')}.</p><p id="sc-plaintext">Message: ${escape(r.message)}</p>${r.accepted && r.claimedSender !== sara.name ? '<p id="sc-reply">Modelled auto-reply precondition: Ravi quotes the message back to the claimed sender Ada: “' + escape(r.message) + '”. Ada learns it through Ravi’s behaviour; she never decrypted the ciphertext.</p>' : ''}${r.accepted && r.receiver !== ravi.name ? '<p id="sc-negative">' + escape(NEGATIVE) + '</p>' : ''}`;
   }
   async function act(action: typeof controls[number]) {

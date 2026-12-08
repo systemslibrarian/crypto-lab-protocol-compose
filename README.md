@@ -26,7 +26,7 @@ The demo lets you encrypt a live message across composition modes and inspect re
 - Signature stripping in the naïve encrypt-then-sign protocol shown: bind and check the encrypted sender against the claimed sender.
 - Surreptitious forwarding in the naïve sign-then-encrypt protocol shown: sign the intended recipient and check it after decryption.
 
-The public-key exhibit assumes trusted bindings between identities and public keys. Signature verification checks bytes against a key; it does not establish human authorship by itself. Neither composition order is inherently broken: the complete protocol and identity bindings matter.
+The public-key exhibit assumes trusted bindings between identities and public keys. Signature verification checks bytes against a key; it does not establish human authorship by itself. Both naïve modes can accept an honest message without checking a signed recipient. A separate identity result records whether the binding was checked. Neither composition order is inherently broken: the complete protocol and identity bindings matter.
 
 - MtE padding oracle exposure: decryption precedes MAC verification. Padding validity can become an oracle when the implementation exposes a distinguishable signal. The EtM verifier here authenticates the IV and ciphertext before the padding check.
 - E&M plaintext-correlation leak: MACing plaintext separately repeats the visible tag whenever identical plaintext bytes use the same MAC key, including across sessions that share it. A matching tag is evidence of repetition. Different inputs can collide in the 256-bit tag space. [RFC 2104 §2](https://www.rfc-editor.org/rfc/rfc2104.html#section-2) defines HMAC.
