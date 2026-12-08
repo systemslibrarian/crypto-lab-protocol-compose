@@ -14,8 +14,7 @@ import {
  *
  * The lab is driven along everything it teaches: the arrival state, where
  * Exhibit 1 has already sealed both messages in all four compositions and
- * Exhibit 6 has already scored a design because `main.ts` clicks both buttons on
- * load; both skip links focused; Exhibit 1's seal retracted to four empty cards
+ * Exhibit 6 waits for an explicit evaluation; both skip links focused; Exhibit 1's seal retracted to four empty cards
  * by an edit, re-sealed, and then made IDENTICAL, which is the only route to the
  * equality leak the exhibit exists for; the MtE padding oracle run to a full
  * plaintext recovery and again at the input's 64-character maximum, its EtM

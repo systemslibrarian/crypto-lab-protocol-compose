@@ -257,11 +257,12 @@ export async function boot(page: Page, theme: 'dark' | 'light'): Promise<void> {
   await expect(page.locator('#app .page')).toBeVisible();
   await expect(page.locator('section.panel')).toHaveCount(9);
 
-  // ── Exhibit 1 and Exhibit 6 auto-run at module end; everything else is idle ──
+  // Only Exhibit 1 seals its default messages on load. The checklist awaits evaluation.
   await expect(page.locator('#ex1-mte .badge')).toHaveCount(2);
   await expect(page.locator('#ex1-aead .badge')).toHaveCount(2);
   await expect(page.locator('#ex1-hint')).toHaveText(/A and B differ/);
-  await expect(page.locator('#chk-output .badge')).toHaveCount(1);
+  await expect(page.locator('#chk-output .badge')).toHaveCount(0);
+  await expect(page.locator('#chk-output')).toHaveText('Choose the settings, then select Evaluate this design.');
   await expect(page.locator('#oracle-visual')).toHaveText('Press “Run the attack” to begin.');
   await expect(page.locator('#oracle-status')).toBeEmpty();
   await expect(page.locator('#tmg-visual')).toBeEmpty();
