@@ -477,8 +477,11 @@ function applyStateFromUrl(): void {
   for (const [key, selector] of STATE_FIELDS) {
     const value = params.get(key);
     const select = document.querySelector<HTMLSelectElement>(selector);
-    if (value !== null && select && Array.from(select.options).some((option) => option.value === value)) {
+    if (select && value !== null && value !== select.value &&
+        Array.from(select.options).some((option) => option.value === value)) {
       select.value = value;
+      // Use the same result-retirement path as a learner changing a control.
+      select.dispatchEvent(new Event('change', { bubbles: true }));
     }
   }
   applyingState = false;
@@ -1328,6 +1331,7 @@ if (chkRun && chkAead && chkEtm && chkOrder && chkOutput) {
 // ---------------------------------------------------------------------------
 
 applyStateFromUrl();
+window.addEventListener('hashchange', applyStateFromUrl);
 ex1Run?.click();
 
 void wireSigncrypt(badge);

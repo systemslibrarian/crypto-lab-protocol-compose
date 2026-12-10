@@ -127,3 +127,33 @@ test('automatic sealing preserves lesson section links and strips legacy message
   expect(new URL(page.url()).hash).not.toContain('classroom-message');
   expect(new URL(page.url()).search).toBe('?fixture=local');
 });
+
+test('same-page settings links retire older verdicts and remove legacy message text', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 850 });
+  await page.goto('./?fixture=classroom#ex6-title');
+  const output = page.locator('#chk-output');
+  const evaluate = page.getByRole('button', { name: 'Evaluate this design' });
+  await evaluate.press('Enter');
+  await expect(output).toContainText('AEAD selected');
+
+  await page.evaluate(() => {
+    location.hash = 'ca=no&ce=yes&co=etm&a=classroom-legacy-message';
+  });
+  await expect(page.locator('#chk-aead')).toHaveValue('no');
+  await expect(page.locator('#chk-order')).toHaveValue('etm');
+  await expect(output).toHaveText('Selections changed. Evaluate this design to see a fresh result.');
+  await expect(output.locator('.badge')).toHaveCount(0);
+  await expect(page).not.toHaveURL(/classroom-legacy-message/);
+  expect(new URL(page.url()).search).toBe('?fixture=classroom');
+  await evaluate.press('Enter');
+  await expect(output).toContainText('Authenticates before decrypting');
+  await expect(output).toContainText('Handle replay separately.');
+
+  await page.goBack();
+  await expect(page).toHaveURL(/(?:#|&)ca=yes(?:&|$)/);
+  await expect(page.locator('#chk-aead')).toHaveValue('yes');
+  await expect(output.locator('.badge')).toHaveCount(0);
+  const { violations } = await new AxeBuilder({ page }).include('#chk-output')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(violations).toEqual([]);
+});
