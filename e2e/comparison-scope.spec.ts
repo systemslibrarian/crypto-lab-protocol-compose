@@ -78,6 +78,21 @@ test('the timing note scopes the truncated tag and equal-length work', async ({ 
   expect(violations).toEqual([]);
 });
 
+test('the compression lesson distinguishes a tied byte count from a safe design', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 850 });
+  await page.goto('.');
+  const exhibit = page.getByRole('region', { name: /Exhibit 4/ });
+  await expect(exhibit).toContainText('can leak information through length');
+  await expect(exhibit).toContainText('a tie leaves this comparison inconclusive');
+  await expect(exhibit).toContainText('An inconclusive run leaves the underlying length-leak risk in place.');
+  await expect(exhibit.getByRole('link', { name: 'RFC 1951 §3.2.5' })).toHaveAttribute('href',
+    'https://www.rfc-editor.org/rfc/rfc1951.html#section-3.2.5');
+  await expect(exhibit).not.toContainText('simply the one whose blob compresses smallest');
+  const scan = await new AxeBuilder({ page }).include('section[aria-labelledby="ex4-title"] > .note')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});
+
 test('the composition map scopes verify-first protection and cross-cutting leakage', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 850 });
   await page.goto('./');

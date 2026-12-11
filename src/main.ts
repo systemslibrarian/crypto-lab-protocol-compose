@@ -346,16 +346,16 @@ return diff === 0;</code></pre>
     <section class="panel" aria-labelledby="ex4-title">
       <h2 id="ex4-title">Exhibit 4 — A Different Seam: Compress-then-Encrypt (CRIME)</h2>
       <p class="note">
-        Same lesson, new seam. Compressing <em>before</em> encrypting leaks plaintext through the
-        ciphertext's <strong>length</strong> — encryption hides content, not size. The attacker below
-        never decrypts anything: it injects guesses next to a secret and watches the compressed size.
+        Compression before encryption can leak information through <strong>length</strong> when
+        secret and untrusted data share a compression context and an observer can measure the result.
+        This classroom example displays compressed byte counts as a model of visible length.
       </p>
       <p class="note">
-        <strong>How the length leaks:</strong> the attacker gets one request that reflects <em>both</em>
-        the secret and their own guess into the same compressed blob. DEFLATE replaces any repeated run
-        with a short back-reference. When the guess <em>matches</em> the secret, the two lines share a
-        longer run, so DEFLATE points back further and the output is a byte or two <strong>shorter</strong>
-        — the correct next character is simply the one whose blob compresses smallest.
+        <strong>How the length leaks:</strong> DEFLATE can encode repeated bytes as a length and
+        a backward distance. It can also encode bytes as literals. Different inputs can produce
+        the same compressed byte count. A shorter result is an observation about this input and
+        compressor, and a tie leaves this comparison inconclusive.
+        See <a href="https://www.rfc-editor.org/rfc/rfc1951.html#section-3.2.5">RFC 1951 §3.2.5</a>.
       </p>
       <div class="crime-reflect" aria-hidden="true">
         <span class="repeat-label">what the attacker's one request reflects (guess sits next to the secret)</span>
@@ -377,11 +377,10 @@ return diff === 0;</code></pre>
         <p id="crime-status" class="status-line" role="status" aria-live="polite"></p>
       </div>
       <p class="note">
-        <strong>If a run ends "incomplete":</strong> that is the attack's real texture, not the demo
-        failing. Two different characters sometimes compress to the same size (compression noise), so a
-        greedy single pass can stall. Real CRIME beats this by <em>repeating and padding</em> the guess
-        so the length gap is unambiguous, then retrying — press <strong>New secret</strong> to draw a
-        cleaner one and watch it complete.
+        <strong>If a run ends "incomplete":</strong> the classroom model did not identify the full
+        sample. An inconclusive run leaves the underlying length-leak risk in place. Keep secrets
+        separate from untrusted input during compression. For TLS 1.2, see the guidance on
+        <a href="https://www.rfc-editor.org/rfc/rfc9325.html#section-3.3">TLS-level compression in RFC 9325 §3.3</a>.
       </p>
       <p class="note">
         The same "each piece is fine, the seam is not" pattern also breaks
