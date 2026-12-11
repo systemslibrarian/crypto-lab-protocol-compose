@@ -1224,8 +1224,18 @@ const renderTls = (): void => {
 };
 renderTls();
 
+function pauseTls(): void {
+  if (tlsTimer === null) return;
+  window.clearInterval(tlsTimer);
+  tlsTimer = null;
+  if (tlsPlay) tlsPlay.textContent = 'Play walkthrough';
+  tlsPlay?.setAttribute('aria-pressed', 'false');
+  tlsCard?.setAttribute('aria-live', 'polite');
+}
+
 if (tlsPrev) {
   tlsPrev.addEventListener('click', () => {
+    pauseTls();
     tlsIndex = (tlsIndex - 1 + tlsData.length) % tlsData.length;
     renderTls();
   });
@@ -1233,6 +1243,7 @@ if (tlsPrev) {
 
 if (tlsNext) {
   tlsNext.addEventListener('click', () => {
+    pauseTls();
     tlsIndex = (tlsIndex + 1) % tlsData.length;
     renderTls();
   });
@@ -1241,11 +1252,7 @@ if (tlsNext) {
 if (tlsPlay) {
   tlsPlay.addEventListener('click', () => {
     if (tlsTimer !== null) {
-      window.clearInterval(tlsTimer);
-      tlsTimer = null;
-      tlsPlay.textContent = 'Play walkthrough';
-      tlsPlay.setAttribute('aria-pressed', 'false');
-      tlsCard?.setAttribute('aria-live', 'polite');
+      pauseTls();
       return;
     }
     tlsPlay.textContent = 'Pause walkthrough';

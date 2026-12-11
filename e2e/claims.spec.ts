@@ -681,6 +681,25 @@ test('play advances the walkthrough and pause actually stops it', async ({ page 
   expect(await version()).toBe(paused);
 });
 
+test('manual TLS navigation stops autoplay and announces the selected card', async ({ page }) => {
+  await page.clock.install();
+  const card = page.locator('#tls-card');
+  const play = page.getByRole('button', { name: 'Play walkthrough' });
+  const next = page.getByRole('button', { name: 'Next TLS version' });
+  await expect(card.getByRole('heading')).toHaveText('TLS 1.0');
+  await play.press('Enter');
+  await page.clock.runFor(1801);
+  await expect(card.getByRole('heading')).toHaveText('TLS 1.1 / 1.2');
+
+  await next.press('Enter');
+  await expect(next).toBeFocused();
+  await expect(play).toHaveAttribute('aria-pressed', 'false');
+  await expect(card).toHaveAttribute('aria-live', 'polite');
+  await page.clock.runFor(3600);
+  await expect(card.getByRole('heading')).toHaveText('TLS 1.3');
+  await expect(card).toContainText('Early data (0-RTT) still requires separate replay safeguards.');
+});
+
 // ---------------------------------------------------------------------------
 // Exhibit 6 — the protocol safety checklist.
 // ---------------------------------------------------------------------------
