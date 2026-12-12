@@ -572,7 +572,7 @@ async function runExhibit1(
     ${etmTagRepeats
       ? badge('observed', 'The tags match in this pair')
       : badge('observed', 'The tags differ in this pair')}
-    <p class="note">Visible ciphertext lengths in bytes: A = ${etmA.ciphertext.length}, B = ${etmB.ciphertext.length}. This excludes the IV and tag. The design verifies the tag before decryption. This comparison only seals.</p>
+    <p class="note">Visible ciphertext lengths in bytes: A = ${etmA.ciphertext.length}, B = ${etmB.ciphertext.length}. This excludes the IV and tag. This comparison only seals. Its MAC input is the 16-byte IV followed by the ciphertext. It includes no record type or sequence number. For an example of a protocol authenticating those fields, see <a href="https://www.rfc-editor.org/rfc/rfc7366.html#section-3">RFC 7366 §3</a>.</p>
   `);
 
   const eamTagRepeats = toHex(eamA.tag) === toHex(eamB.tag);

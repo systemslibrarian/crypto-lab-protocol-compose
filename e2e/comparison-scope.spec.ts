@@ -44,6 +44,12 @@ test('the GCM card exposes the full IV evidence behind its comparison', async ({
   await page.locator('#ex1-a').fill('A');
   await page.locator('#ex1-b').fill('é📚');
   await page.getByRole('button', { name: 'Seal both in every mode' }).click();
+  const etm = page.locator('#ex1-etm');
+  await expect(etm).toContainText('Visible ciphertext lengths in bytes: A = 16, B = 16.');
+  await expect(etm).toContainText('Its MAC input is the 16-byte IV followed by the ciphertext.');
+  await expect(etm).toContainText('It includes no record type or sequence number.');
+  await expect(etm.getByRole('link', { name: 'RFC 7366 §3' }))
+    .toHaveAttribute('href', 'https://www.rfc-editor.org/rfc/rfc7366.html#section-3');
   const gcm = page.locator('#ex1-aead');
   await expect(gcm).toContainText('A = 1, B = 6');
   const ivs = gcm.locator('.gcm-iv-pair code');
@@ -54,7 +60,7 @@ test('the GCM card exposes the full IV evidence behind its comparison', async ({
   await expect(gcm).toContainText(a === b ? 'the same IV was used' : 'the IVs differ in this pair');
   await expect(gcm).toContainText('GCM still uses the IV when computing its tag');
   await expect(gcm).toContainText('only sealing was run here');
-  const { violations } = await new AxeBuilder({ page }).include('#ex1-aead')
+  const { violations } = await new AxeBuilder({ page }).include('#ex1-aead').include('#ex1-etm')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(violations).toEqual([]);
   await page.locator('#ex1-b').fill('');
