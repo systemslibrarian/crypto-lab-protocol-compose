@@ -349,18 +349,18 @@ test.describe('padding oracle (reduced motion)', () => {
     expect(glyphs.slice(0, 16)).toBe(secret.slice(0, 16));
   });
 
-  test('EtM rejects the tamper at the MAC, leaking nothing to query', async ({ page }) => {
+  test('EtM rejects the modified packet before decryption', async ({ page }) => {
     await page.selectOption('#oracle-mode', 'etm');
     await runOracle(page);
 
     await expect(page.locator('#oracle-status')).toHaveClass(/verdict-safe/);
     await expect(page.locator('#oracle-status')).toContainText('rejects the modified packet before decryption');
     // The cause is named: the MAC covers the ciphertext and is checked first.
-    await expect(page.locator('#oracle-status')).toContainText('checked first');
+    await expect(page.locator('#oracle-status')).toContainText('The MAC covers the IV and ciphertext.');
     await expect(page.locator('#oracle-visual')).toContainText('rejected at the MAC');
-    await expect(page.locator('#oracle-visual')).toContainText('0 bytes leaked');
+    await expect(page.locator('#oracle-visual')).toContainText('Decryption did not run for this modified packet.');
     expect(count(await text(page, '#oracle-counter .counter-num'))).toBe(0);
-    await expect(page.locator('#oracle-counter')).toContainText('oracle queries possible');
+    await expect(page.locator('#oracle-counter')).toContainText('padding-oracle recovery queries');
 
     // Nothing was recovered, so the mechanism diagram must not imply a leak.
     await expect(page.locator('#oracle-mech')).toHaveClass(/mech-idle/);

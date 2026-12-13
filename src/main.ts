@@ -770,14 +770,15 @@ if (oracleRun && oracleMode && oracleMessage && oracleVisual && oracleStatus) {
     attackRunning = true;
     oracleRun.disabled = true;
     oracleStatus.className = 'status-line';
+    oracleStatus.textContent = 'Checking the selected composition…';
+    oracleVisual.textContent = '';
+    if (oracleCounter) oracleCounter.textContent = '';
     writeState();
     try {
       const suite = await suitePromise;
       if (!isCurrent()) return;
       const mode = oracleMode.value;
       const msg = oracleMessage.value;
-
-      if (oracleCounter) oracleCounter.innerHTML = '';
 
       if (!msg.trim()) {
         oracleVisual.textContent = '';
@@ -843,14 +844,18 @@ if (oracleRun && oracleMode && oracleMessage && oracleVisual && oracleStatus) {
       if (!isCurrent()) return;
       const blocked = await etmRejectsTampering(suite, packet);
       if (!isCurrent()) return;
+      if (!blocked) {
+        oracleVisual.textContent = 'The check did not observe a MAC rejection before decryption.';
+        oracleStatus.className = 'status-line verdict-danger';
+        oracleStatus.textContent = 'Unexpected result. This run provides no evidence of early rejection.';
+        return;
+      }
       oracleVisual.innerHTML =
         `<div class="recovery">tampered packet → <span class="recovered">rejected at the MAC</span></div>
-         <div class="recovery-extra">0 bytes leaked — decryption never ran, so there is nothing to query.</div>`;
-      renderCounter(oracleCounter, 0, 'oracle queries possible');
-      oracleStatus.className = blocked ? 'status-line verdict-safe' : 'status-line';
-      oracleStatus.textContent = blocked
-        ? '✓ This EtM receiver rejects the modified packet before decryption. The MAC covers the IV and ciphertext. This check addresses the displayed padding oracle.'
-        : 'Unexpected result: EtM did not reject tampering early.';
+         <div class="recovery-extra">Decryption did not run for this modified packet.</div>`;
+      renderCounter(oracleCounter, 0, 'padding-oracle recovery queries');
+      oracleStatus.className = 'status-line verdict-safe';
+      oracleStatus.textContent = '✓ This EtM receiver rejects the modified packet before decryption. The MAC covers the IV and ciphertext. This check addresses the displayed padding oracle.';
     } catch (e) {
       if (isCurrent()) {
         oracleStatus.className = 'status-line';
