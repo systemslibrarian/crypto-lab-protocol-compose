@@ -876,7 +876,7 @@ test.afterEach(async ({ page }) => {
 test('Exhibit 7: strip is misattributed even though Node verifies every primitive', async ({ page }) => {
   await scMode(page,'ets'); await scAction(page,'send'); const honest = await independentReceipt(page);
   await scAction(page,'strip'); const r = await independentReceipt(page);
-  expect([r.signature,r.decrypted,r.identity]).toEqual([true,true,true]); expect(r.trace.packet.envelope).toEqual(honest.trace.packet.envelope);
+  expect([r.signature,r.decrypted,r.identity]).toEqual([true,true,null]); await expect(page.locator('#sc-identity')).toContainText('identity: NOT CHECKED'); expect(r.trace.packet.envelope).toEqual(honest.trace.packet.envelope);
   expect(r.signer).toBe('Ada'); expect(r.message).toBe(honest.message);
   await expect(page.locator('#sc-conclusion .badge')).toHaveClass(/badge-danger/);
   await expect(page.locator('#sc-conclusion')).toContainText('SIGNATURE VALID, DECRYPTED — AND MISATTRIBUTED');
@@ -887,7 +887,7 @@ test('Exhibit 7: strip is misattributed even though Node verifies every primitiv
 test('Exhibit 7: forwarded negative fixture passes every primitive but establishes no recipient', async ({ page }) => {
   await scMode(page,'ste'); await scAction(page,'send'); const honest = await independentReceipt(page);
   await scAction(page,'forward'); const r = await independentReceipt(page);
-  expect([r.signature,r.decrypted,r.identity]).toEqual([true,true,true]); expect(r.plaintext).toEqual(honest.plaintext);
+  expect([r.signature,r.decrypted,r.identity]).toEqual([true,true,null]); await expect(page.locator('#sc-identity')).toContainText('identity: NOT CHECKED'); expect(r.plaintext).toEqual(honest.plaintext);
   expect(r.trace.receiver).toBe('Rita'); expect(r.signer).toBe('Sara'); expect(r.recipient).toBe('');
   await expect(page.locator('#sc-conclusion .badge')).toHaveClass(/badge-danger/);
   await expect(page.locator('#sc-conclusion')).toContainText('SIGNATURE VALID, DECRYPTED — AND FORWARDED');

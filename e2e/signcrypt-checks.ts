@@ -9,6 +9,9 @@ export async function scAction(page: Page, action: string) {
 }
 // These checks import no application code. Derive the ECDH/HKDF/AES key and
 // Ed25519 signed transcript independently from the disclosure's exact bytes.
+// Identity binding is evidence only in the bound mode: the naive modes carry no
+// signed recipient, so their identity result is "not checked" (null), and
+// matching bound labels count only once the signature over them verifies.
 export async function independentReceipt(page: Page) {
   const trace = JSON.parse(await page.locator('#sc-trace').innerText());
   const p = trace.packet, c = p.envelope;
@@ -22,11 +25,11 @@ export async function independentReceipt(page: Page) {
   try {
     const ct = Buffer.from(c.ciphertext,'hex'), dec = createDecipheriv('aes-256-gcm',key,Buffer.from(c.iv,'hex')); dec.setAuthTag(ct.subarray(-16));
     plaintext = Buffer.concat([dec.update(ct.subarray(0,-16)),dec.final()]); decrypted = true;
-    if (p.mode === 'ets') { message = plaintext.toString(); identity = true; }
+    if (p.mode === 'ets') message = plaintext.toString();
     else {
       const a = JSON.parse(plaintext.toString());
-      if (p.mode === 'ste') { message = a[0]; signature = check(signer,Buffer.from(message),a[1]); identity = true; }
-      else { [innerSender,message,recipient] = a; signer = innerSender; signature = check(signer,Buffer.from(JSON.stringify(['exhibit7-bound-v1',message,recipient])),a[3]); identity = innerSender === p.sender && recipient === trace.receiver; }
+      if (p.mode === 'ste') { message = a[0]; signature = check(signer,Buffer.from(message),a[1]); }
+      else { [innerSender,message,recipient] = a; signer = innerSender; signature = check(signer,Buffer.from(JSON.stringify(['exhibit7-bound-v1',message,recipient])),a[3]); const labelsMatch = innerSender === p.sender && recipient === trace.receiver; identity = !labelsMatch ? false : signature ? true : null; }
     }
   } catch (error) { if (decrypted) throw error; }
   for (const [name,state] of [['signature',signature],['decryption',decrypted],['identity',identity]] as const) await expect(page.locator('#sc-'+name), `Node independently rederived ${name}`).toHaveAttribute('data-state',state===null?'skipped':state?'pass':'fail');
