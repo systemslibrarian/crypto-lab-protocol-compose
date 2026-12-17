@@ -611,6 +611,7 @@ const ex1MessageA = document.querySelector<HTMLTextAreaElement>('#ex1-a');
 const ex1MessageB = document.querySelector<HTMLTextAreaElement>('#ex1-b');
 let ex1Revision = 0;
 if (ex1Run && ex1MessageA && ex1MessageB) {
+  let sealing = false;
   const clearSeal = (message: string): void => {
     for (const id of ['#ex1-mte', '#ex1-etm', '#ex1-eam', '#ex1-aead']) {
       renderCardBody(document.querySelector<HTMLElement>(id), '');
@@ -624,8 +625,10 @@ if (ex1Run && ex1MessageA && ex1MessageB) {
   };
 
   ex1Run.addEventListener('click', async () => {
+    if (sealing) return;
+    sealing = true;
     const revision = ++ex1Revision;
-    ex1Run.disabled = true;
+    ex1Run.setAttribute('aria-disabled', 'true');
     clearSeal('Sealing both messages…');
     try {
       const suite = await suitePromise;
@@ -637,13 +640,14 @@ if (ex1Run && ex1MessageA && ex1MessageB) {
       console.error('Exhibit 1 error:', e);
       if (revision === ex1Revision) clearSeal('Sealing failed. No current comparison. Press Seal both in every mode to retry.');
     } finally {
-      ex1Run.disabled = false;
+      sealing = false;
+      ex1Run.removeAttribute('aria-disabled');
     }
   });
   if (ex1Match) {
     ex1Match.addEventListener('click', () => {
       ex1MessageB.value = ex1MessageA.value;
-      if (ex1Run.disabled) retractSeal();
+      if (sealing) retractSeal();
       else ex1Run.click();
     });
   }

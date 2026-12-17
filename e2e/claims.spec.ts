@@ -240,6 +240,8 @@ test('a failed Exhibit 1 replacement leaves no current cards and can be retried'
       }, { once: true });
     });
     crypto.subtle.encrypt = async () => {
+      const state = document.documentElement.dataset;
+      state.classroomSealCalls = String(Number(state.classroomSealCalls ?? 0) + 1);
       await release;
       throw new Error('Synthetic sealing failure');
     };
@@ -247,14 +249,23 @@ test('a failed Exhibit 1 replacement leaves no current cards and can be retried'
   const run = page.locator('#ex1-run');
   const hint = page.locator('#ex1-hint');
   const cards = page.locator('#ex1-mte .card-body');
-  await run.click();
+  await run.press('Enter');
   await expect(hint).toContainText('Sealing both messages');
+  await expect(run).toBeDisabled();
+  await expect(run).toBeFocused();
+  await expect(page.locator('html')).toHaveAttribute('data-classroom-seal-calls', '8');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('html')).toHaveAttribute('data-classroom-seal-calls', '8');
   await expect(cards).toBeEmpty();
+  const scan = await new AxeBuilder({ page }).include('#ex1-run').include('#ex1-hint')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
   await page.evaluate(() => window.dispatchEvent(new Event('fail-classroom-seal')));
   await expect(run).toBeEnabled();
+  await expect(run).toBeFocused();
   await expect(hint).toContainText('Sealing failed. No current comparison.');
   await expect(cards).toBeEmpty();
-  await run.click();
+  await run.press('Enter');
   await expect(hint).toContainText('A and B differ after UTF-8 encoding');
   await expect(cards.locator('.badge').first()).toBeVisible();
 });
