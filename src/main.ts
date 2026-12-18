@@ -56,14 +56,11 @@ function badge(kind: keyof typeof badgeLabels, label: string): string {
   return `<span class="badge badge-${kind}"><span aria-hidden="true">${symbol}</span> <span class="sr-only">${word}: </span>${escapeHtml(label)}</span>`;
 }
 
-/**
- * Plain-language gloss for a jargon term. Renders the term with a dotted
- * underline and a native tooltip (title), plus a screen-reader-only expansion so
- * the definition is available to AT users too — the newcomer on-ramp the
- * pedagogy review asked for, without cluttering the prose for experts.
- */
+let nextGlossId = 0;
+
 function gloss(term: string, definition: string): string {
-  return `<span class="gloss" tabindex="0" role="note" title="${escapeHtml(definition)}" aria-label="${escapeHtml(term)}: ${escapeHtml(definition)}">${escapeHtml(term)}</span>`;
+  const id = `gloss-definition-${++nextGlossId}`;
+  return `<button class="gloss" type="button" aria-expanded="false" aria-controls="${id}">${escapeHtml(term)}</button><span id="${id}" hidden> (${escapeHtml(definition)})</span>`;
 }
 
 const app = document.querySelector<HTMLDivElement>('#app');
@@ -102,8 +99,7 @@ app.innerHTML = `
         a particular kind of leakage or protocol failure.
       </p>
       <p class="note new-here">
-        <strong>New to this?</strong> A few words used throughout — hover or focus the dotted terms
-        for a one-line gloss. A ${gloss('MAC', 'message authentication code: a tag that lets parties sharing a secret key check the authenticated bytes')}
+        <strong>New to this?</strong> Select a dotted term to show or hide its definition. A ${gloss('MAC', 'message authentication code: a tag that lets parties sharing a secret key check the authenticated bytes')}
         lets parties sharing a secret key check the integrity of the bytes it covers.
         Any holder of that key can generate a valid tag. Replay protection requires a separate protocol check. An
         ${gloss('IV', 'initialization vector: a mode input with construction-specific requirements')} or
@@ -437,6 +433,16 @@ return diff === 0;</code></pre>
     </footer>
   </div>
 `;
+
+app.addEventListener('click', (event) => {
+  const control = (event.target as Element).closest<HTMLButtonElement>('button.gloss');
+  if (!control) return;
+  const definition = document.getElementById(control.getAttribute('aria-controls')!);
+  if (!definition) return;
+  const expanded = definition.hidden;
+  definition.hidden = !expanded;
+  control.setAttribute('aria-expanded', String(expanded));
+});
 
 // ---------------------------------------------------------------------------
 // Shareable deep-link state. Every persisted control maps to one short query

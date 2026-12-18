@@ -717,8 +717,14 @@ button:disabled {
 
 /* Term glosses — plain-language on-ramp for jargon */
 .gloss {
+  min-height: 24px;
+  padding: 0;
+  border: 0;
   border-bottom: 1px dotted currentColor;
-  cursor: help;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
 }
 
 .gloss:focus-visible {

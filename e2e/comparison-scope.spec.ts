@@ -121,6 +121,34 @@ test('the composition map scopes verify-first protection and cross-cutting leaka
   expect(scan.violations).toEqual([]);
 });
 
+test('glossary definitions open with the keyboard on a narrow screen', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 780 });
+  await page.goto('.');
+  const intro = page.getByRole('region', { name: 'How to read this lab' });
+  const term = intro.getByRole('button', { name: 'MAC', exact: true });
+  const definition = intro.getByText(/message authentication code: a tag/);
+
+  await term.focus();
+  await expect(term).toHaveAttribute('aria-expanded', 'false');
+  await expect(definition).toBeHidden();
+  await page.keyboard.press('Enter');
+  await expect(term).toBeFocused();
+  await expect(term).toHaveAttribute('aria-expanded', 'true');
+  await expect(definition).toBeVisible();
+  await expect(term).toHaveAttribute('aria-controls', (await definition.getAttribute('id'))!);
+  expect(await intro.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
+  const scan = await new AxeBuilder({ page }).include('.intro')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+  await page.keyboard.press('Space');
+  await expect(term).toHaveAttribute('aria-expanded', 'false');
+  await expect(definition).toBeHidden();
+
+  const hmac = page.locator('#ex1-etm').getByRole('button', { name: 'HMAC', exact: true });
+  await hmac.click();
+  await expect(page.locator('#ex1-etm').getByText(/a MAC built from a hash/)).toBeVisible();
+});
+
 test('the badge legend distinguishes a design risk from an observed result', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 850 });
   await page.goto('.');
