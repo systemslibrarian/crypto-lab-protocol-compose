@@ -121,15 +121,24 @@ test('the composition map scopes verify-first protection and cross-cutting leaka
   expect(scan.violations).toEqual([]);
 });
 
-test('the introduction scopes MAC authentication and the positive badge', async ({ page }) => {
+test('the badge legend distinguishes a design risk from an observed result', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 850 });
   await page.goto('.');
   const intro = page.getByRole('region', { name: 'How to read this lab' });
   await expect(intro).toContainText('can observe transmitted bytes, alter or replay records');
   await expect(intro).toContainText('Any holder of that key can generate a valid tag.');
   await expect(intro).toContainText('Replay protection requires a separate protocol check.');
-  await expect(intro.getByRole('list', { name: 'Badge legend' })).toContainText('tested check passed');
-  const scan = await new AxeBuilder({ page }).include('.intro')
+  const legend = intro.getByRole('list', { name: 'Badge legend' });
+  await expect(legend.locator('.badge-safe')).toContainText('tested check passed');
+  await expect(legend.locator('.badge-warn')).toContainText('limit or condition to examine');
+  await expect(legend.locator('.badge-danger')).toContainText('known weakness or unsafe setting');
+  await expect(legend.locator('.badge-observed')).toContainText('result from this example');
+
+  await page.selectOption('#chk-aead', 'no');
+  await page.selectOption('#chk-etm', 'no');
+  await page.locator('#chk-run').press('Enter');
+  await expect(page.locator('#chk-output .badge-danger')).toContainText('Order claimed, but not enforced');
+  const scan = await new AxeBuilder({ page }).include('.intro').include('#chk-output')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(scan.violations).toEqual([]);
 });

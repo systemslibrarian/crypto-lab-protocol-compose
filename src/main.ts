@@ -113,8 +113,9 @@ app.innerHTML = `
       </p>
       <ul class="legend" aria-label="Badge legend">
         <li>${badge('safe', 'tested check passed')}</li>
-        <li>${badge('warn', 'leaks metadata')}</li>
-        <li>${badge('danger', 'recovers plaintext')}</li>
+        <li>${badge('warn', 'limit or condition to examine')}</li>
+        <li>${badge('danger', 'known weakness or unsafe setting')}</li>
+        <li>${badge('observed', 'result from this example')}</li>
       </ul>
     </section>
 
