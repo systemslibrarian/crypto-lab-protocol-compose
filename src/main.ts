@@ -500,14 +500,7 @@ for (const [, selector] of STATE_FIELDS) {
   el?.addEventListener(el instanceof HTMLSelectElement ? 'change' : 'input', writeState);
 }
 
-const suitePromise = createSuite().catch((err) => {
-  const banner = document.querySelector<HTMLElement>('.hero p');
-  if (banner) {
-    banner.textContent = 'WebCrypto is not available. This demo requires a secure context (HTTPS or localhost).';
-    banner.style.color = 'var(--text)';
-  }
-  throw err;
-});
+const suitePromise = createSuite();
 
 // ---------------------------------------------------------------------------
 // Exhibit 1 — seal the same message twice per mode, expose what repeats.
@@ -618,6 +611,7 @@ const ex1MessageA = document.querySelector<HTMLTextAreaElement>('#ex1-a');
 const ex1MessageB = document.querySelector<HTMLTextAreaElement>('#ex1-b');
 let ex1Revision = 0;
 if (ex1Run && ex1MessageA && ex1MessageB) {
+  let comparisonSuite: Promise<CryptoSuite> | undefined = suitePromise;
   let sealing = false;
   const clearSeal = (message: string): void => {
     for (const id of ['#ex1-mte', '#ex1-etm', '#ex1-eam', '#ex1-aead']) {
@@ -638,7 +632,18 @@ if (ex1Run && ex1MessageA && ex1MessageB) {
     ex1Run.setAttribute('aria-disabled', 'true');
     clearSeal('Sealing both messages…');
     try {
-      const suite = await suitePromise;
+      let suite: CryptoSuite;
+      try {
+        suite = await (comparisonSuite ??= createSuite());
+      } catch {
+        comparisonSuite = undefined;
+        if (revision === ex1Revision) {
+          clearSeal(globalThis.crypto?.subtle
+            ? 'Key setup failed. No current comparison. Press Seal both in every mode to retry.'
+            : 'WebCrypto is unavailable. Open this lesson over HTTPS or localhost in a browser that supports WebCrypto.');
+        }
+        return;
+      }
       if (revision !== ex1Revision) return;
       const messageA = ex1MessageA.value;
       const messageB = ex1MessageB.value;
