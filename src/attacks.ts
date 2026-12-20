@@ -162,14 +162,14 @@ export function tlsEvolutionNotes(): TlsTimelinePoint[] {
     },
     {
       version: 'TLS 1.1 / 1.2',
-      composition: 'Legacy CBC uses explicit IVs and MAC-then-Encrypt. Eligible suites can negotiate Encrypt-then-MAC (RFC 7366).',
-      failureOrWin: 'The explicit IV removes the TLS 1.0 BEAST condition; legacy decrypt-first CBC timing risk remains',
-      lesson: 'Lucky Thirteen-class timing attacks show that fixing the IV did not fix CBC composition.',
+      composition: 'TLS 1.1 and 1.2 CBC suites use explicit IVs. Eligible CBC suites can negotiate Encrypt-then-MAC (RFC 7366). TLS 1.2 also supports AEAD suites.',
+      failureOrWin: 'Explicit IVs remove the TLS 1.0 BEAST condition. Legacy CBC suites using MAC-then-Encrypt still carry timing risk.',
+      lesson: 'The record protection depends on the negotiated cipher suite and extensions.',
       safety: 'warn'
     },
     {
       version: 'TLS 1.3',
-      composition: 'AEAD-only mandate (AES-GCM, ChaCha20-Poly1305, etc.)',
+      composition: 'All protected records use AEAD, such as AES-GCM or ChaCha20-Poly1305.',
       failureOrWin: 'Removes CBC MtE record layer entirely',
       lesson: 'AEAD-only records remove this CBC composition risk. Early data (0-RTT) still requires separate replay safeguards.',
       safety: 'safe'

@@ -656,8 +656,18 @@ test('the TLS walkthrough steps danger -> warn -> safe, dot matching badge', asy
     for (const field of ['Composition:', 'Record-layer consequence:', 'Lesson:']) {
       await expect(page.locator('#tls-card')).toContainText(field);
     }
+    if (step === 1) {
+      const card = page.locator('#tls-card');
+      await expect(card.locator('.badge')).toHaveText('Legacy CBC risk');
+      await expect(card).toContainText('TLS 1.2 also supports AEAD suites.');
+      await expect(card).toContainText('Eligible CBC suites can negotiate Encrypt-then-MAC (RFC 7366).');
+      await expect(page.getByRole('link', { name: 'RFC 5246 §6.2.3.3' })).toHaveAttribute(
+        'href', 'https://www.rfc-editor.org/rfc/rfc5246.html#section-6.2.3.3'
+      );
+    }
     if (step === 2) {
       await expect(page.locator('#tls-card .badge')).toHaveText('AEAD-only records');
+      await expect(page.locator('#tls-card')).toContainText('All protected records use AEAD');
       await expect(page.locator('#tls-card')).toContainText('Early data (0-RTT) still requires separate replay safeguards.');
       const axe = await new AxeBuilder({ page }).include('section[aria-labelledby="ex5-title"]')
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();

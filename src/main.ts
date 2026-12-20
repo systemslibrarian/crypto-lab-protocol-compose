@@ -387,7 +387,7 @@ return diff === 0;</code></pre>
 
     <section class="panel" aria-labelledby="ex5-title">
       <h2 id="ex5-title">Exhibit 5 — How TLS Learned This Lesson</h2>
-      <p class="note">Compare historical changes in TLS record protection. The labels describe the record composition shown. See <a href="https://www.rfc-editor.org/rfc/rfc9846.html#section-5">RFC 9846 §5</a> for TLS 1.3 record protection and <a href="https://www.rfc-editor.org/rfc/rfc9846.html#section-8">§8</a> for early-data replay.</p>
+      <p class="note">Compare historical changes in TLS record protection. The labels describe the record composition shown. See <a href="https://www.rfc-editor.org/rfc/rfc5246.html#section-6.2.3.3">RFC 5246 §6.2.3.3</a> for the original TLS 1.2 AEAD specification, <a href="https://www.rfc-editor.org/rfc/rfc9846.html#section-5">RFC 9846 §5</a> for TLS 1.3 record protection, and <a href="https://www.rfc-editor.org/rfc/rfc9846.html#section-8">§8</a> for early-data replay.</p>
       <div class="tls-dots" id="tls-dots" aria-hidden="true"></div>
       <div class="btn-row">
         <button id="tls-prev" type="button" aria-label="Previous TLS version">Previous</button>
@@ -1219,7 +1219,7 @@ let tlsTimer: number | null = null;
 
 const safetyLabel: Record<'danger' | 'warn' | 'safe', string> = {
   danger: 'Vulnerable composition',
-  warn: 'Residual risk',
+  warn: 'Legacy CBC risk',
   safe: 'AEAD-only records',
 };
 
