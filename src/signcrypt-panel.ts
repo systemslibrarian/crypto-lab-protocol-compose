@@ -32,7 +32,14 @@ export async function wireSigncrypt(badge: (kind: 'safe' | 'warn' | 'danger', te
   let original: Packet | undefined, current: Packet | undefined, receiver: Party;
   function buttons() { for (const id of controls) el<HTMLButtonElement>('sc-' + id).disabled = !ready || busy || (id !== 'send' && !original) || (id === 'strip' && mode === 'ste') || (id === 'forward' && mode === 'ets'); }
   function clear() { el('sc-results').replaceChildren(); el('sc-trace').textContent = ''; }
-  function retire() { revision++; busy = false; original = current = undefined; clear(); el('sc-status').textContent = 'Previous verdict retired. Send the current message.'; buttons(); }
+  function retire() {
+    revision++;
+    busy = false;
+    original = current = undefined;
+    clear();
+    if (ready) el('sc-status').textContent = 'Previous verdict retired. Send the current message.';
+    buttons();
+  }
   message.addEventListener('input', () => { if (message.value !== previousMessage) { previousMessage = message.value; retire(); } });
   el('sc-mode').addEventListener('change', () => {
     const next = (document.querySelector('input[name="sc-protocol"]:checked') as HTMLInputElement).value as Mode;
@@ -88,5 +95,9 @@ export async function wireSigncrypt(badge: (kind: 'safe' | 'warn' | 'danger', te
     [sara, ravi, ada] = await Promise.all(['Sara', 'Ravi', 'Ada'].map(makeParty)); rita = { ...ada, name: 'Rita' }; parties = [sara, ravi, ada, rita]; receiver = ravi;
     el('sc-parties').innerHTML = (await Promise.all([sara, ravi, ada].map(async p => `<div class="card"><h3>${p === ada ? 'Ada / Rita' : p.name}</h3><p>ECDH fingerprint<br><code>${await fingerprint(p.encryption.publicKey)}</code></p><p>Ed25519 fingerprint<br><code>${await fingerprint(p.signing.publicKey)}</code></p></div>`))).join('');
     ready = true; el('sc-status').textContent = 'Fresh ECDH and Ed25519 keys ready. Send a message.'; buttons();
-  } catch { el('sc-status').textContent = 'ECDH or Ed25519 unavailable in this browser. Exhibit refused; no fallback is used.'; buttons(); }
+  } catch {
+    el('sc-parties').textContent = 'Session keys unavailable.';
+    el('sc-status').textContent = 'Could not prepare ECDH or Ed25519 keys. This exercise is unavailable and no fallback is used.';
+    buttons();
+  }
 }

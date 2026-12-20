@@ -954,5 +954,13 @@ test('Exhibit 7: delayed signatures cannot resurrect an edited verdict', async (
 
 test('Exhibit 7: unsupported Ed25519 refuses without fallback', async ({ page }) => {
   await page.addInitScript(() => { const original = crypto.subtle.generateKey.bind(crypto.subtle); crypto.subtle.generateKey = ((algorithm: any,...args: any[]) => { if (algorithm === 'Ed25519' || algorithm.name === 'Ed25519') return Promise.reject(new DOMException('Unsupported','NotSupportedError')); return (original as any)(algorithm,...args); }) as any; });
-  await page.reload(); await expect(page.locator('#sc-status')).toContainText('no fallback'); await expect(page.locator('#sc-send')).toBeDisabled();
+  await page.reload();
+  const status = page.locator('#sc-status');
+  await expect(status).toContainText('no fallback');
+  await expect(page.locator('#sc-parties')).toHaveText('Session keys unavailable.');
+  await page.locator('#sc-message').fill('A different classroom message');
+  await page.locator('input[name="sc-protocol"][value="ets"]').check();
+  await expect(status).toContainText('no fallback');
+  await expect(page.locator('#sc-send')).toBeDisabled();
+  await expect(page.locator('#sc-results')).toBeEmpty();
 });
