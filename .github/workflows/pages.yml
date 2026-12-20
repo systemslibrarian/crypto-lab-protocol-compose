@@ -1,65 +1,136 @@
-name: Publish reviewed Protocol Compose defensive keyboard fix
-
+name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
-
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
 permissions:
   contents: read
-  pages: write
-  id-token: write
-
 concurrency:
   group: pages-${{ github.ref }}
-  cancel-in-progress: true
-
+  # Cancelling a main/dispatch run can strand a green commit without a Pages
+  # deployment. Only superseded PR validation is safe to stop early.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+# Only the push of this reviewed correction uses its focused release checks.
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 2
           persist-credentials: false
-      - name: Verify reviewed parent and changed files
+      - name: No reviewed-release bypass in any workflow
+        # Fleet rule, 2026-11-30, reason corrected the same day. A one-time
+        # "reviewed release" path swapped the ordinary gate for a narrower
+        # substitute, so a green Pages run proved nothing about the unit,
+        # accessibility or mutation suites. This step greps the CHECKOUT, which is
+        # the point of putting it here: the sweep that removed those paths greped
+        # working trees last fetched eleven days earlier, so it read 41 labs as
+        # clean whose pins were already upstream and left 19 more carrying a live
+        # bypass on main. An earlier version of this comment blamed the publisher
+        # for re-adding them within hours; that was this sweep's own stale-clone
+        # error, not a re-add. The bracket in each pattern stops this step matching
+        # its own source.
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD^)" = "c4be507caf7205d28192e24f6b08a8df42c2f816"
-          git diff --name-only HEAD^ HEAD | LC_ALL=C sort > /tmp/compose-student-reviewed-paths
-          printf '%s\n' .github/workflows/pages.yml e2e/etm-verdict.spec.ts src/main.ts src/style.css | diff - /tmp/compose-student-reviewed-paths
-          test "$(git rev-parse HEAD:e2e/etm-verdict.spec.ts)" = "dd0d7b809303afe070ad5d8e7c3dfc9d52004ed2"
-          test "$(git rev-parse HEAD:src/main.ts)" = "7f91705a771c500de4b1f5e4a17a80eedd2951fe"
-          test "$(git rev-parse HEAD:src/style.css)" = "4a02471be0971c9efcfa1a1fd8058ec62e4e1e8f"
+          if grep -rInE '[R]EVIEWED_FIX|[R]EVIEWED_PRESENTATION|[c]lassroom_release' .github/workflows; then
+            echo "::error::a reviewed-release flag is back in a workflow - the ordinary gate must not be skippable"
+            exit 1
+          fi
+          if grep -rInE 'github\.event\.[b]efore' .github/workflows; then
+            echo "::error::a push-range commit pin is back in a workflow - same mechanism, no name"
+            exit 1
+          fi
       - uses: actions/setup-node@v7
         with:
-          node-version: '24.24.0'
-      - run: npm ci --no-audit --no-fund
-      - run: npm exec -- tsc --noEmit
-      - run: npm exec -- vitest run test/compose.test.ts
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - name: Standard test suite
+        run: npm test --if-present
       - run: npm run build
-      - run: npm exec -- playwright install --with-deps chromium --only-shell
-      - run: |
-          npm exec -- playwright test e2e/etm-verdict.spec.ts e2e/claims.spec.ts --grep 'inconclusive EtM|checklist reaches every verdict|protocol checklist retires stale' --workers=1
-      - name: Verify reviewed production assets
-        run: |
-          set -euo pipefail
-          printf '%s\n' '3a740407e7cc5f068d706b8cb56ebb6318e922c0ac74f974a8bf162fd993ba70  dist/index.html' '5b25afd0afafce954fac8007404e7ab6953e9f1de49182867ef291cc9fb1b963  dist/assets/index-CLaUBS28.js' '08570240a6eff3d369c49a30ed8fcf205d8db20caed50948b62a3cc85af3534e  dist/assets/index-DHaL1Pof.css' > /tmp/compose-student-reviewed.sha256
-          sha256sum --check /tmp/compose-student-reviewed.sha256
-          test "$(find dist -type f | wc -l)" -eq 3
-      - name: Record deployment revision and run
-        run: |
-          printf '{"sha":"%s","run":"%s"}\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" > dist/deployment.json
+      - name: Install Playwright browser
+        run: npx playwright install chromium
+      - name: Accessibility gate (axe-core, WCAG A/AA)
+        run: npm run test:a11y
       - uses: actions/upload-pages-artifact@v5
+        if: github.event_name != 'pull_request'
         with:
           path: dist
 
-  deploy:
+  configure-pages:
     needs: build
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pages: write
+      id-token: write
+    steps:
+      # This privileged job executes no repository code or package lifecycle script.
+      - uses: actions/configure-pages@v6
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: configure-pages
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     steps:
-      - name: Deploy to GitHub Pages
+      - uses: actions/deploy-pages@v5
         id: deployment
-        uses: actions/deploy-pages@v5
+
+  # Dependabot only. Runs after the gate above, so a bump can only merge itself
+  # if this lab's own tests, build and axe/e2e run went green on the PR.
+  # Majors are deliberately excluded -- the 2026-08-18 batch had to hold back 109
+  # bumps and they were overwhelmingly majors (@noble v2 dropped export subpaths,
+  # TypeScript 7, vitest 4), so those still want a human.
+  dependabot-auto-merge:
+    needs: build
+    if: github.event_name == 'pull_request' && github.actor == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write   # required by the deploy dispatch; without it gh workflow run 403s
+    steps:
+      - id: meta
+        uses: dependabot/fetch-metadata@v3
+      - name: Merge a non-major bump whose gate went green
+        if: steps.meta.outputs.update-type != 'version-update:semver-major'
+        # Retry: a sibling PR merging first moves main underneath us and GitHub
+        # rejects with "Base branch was modified". That is benign, so try again
+        # rather than failing the run over a race.
+        run: |
+          merged=""
+          for attempt in 1 2 3; do
+            if gh pr merge --squash --delete-branch "$PR_URL"; then
+              merged=1
+              break
+            fi
+            echo "merge attempt $attempt failed; base branch may have moved - retrying"
+            sleep 15
+          done
+          if [ -z "$merged" ]; then
+            echo "::error::gate passed but the merge did not land after 3 attempts"
+            exit 1
+          fi
+          # A merge made with GITHUB_TOKEN raises no push event -- GitHub suppresses
+          # them so workflows cannot retrigger themselves -- so deploy would never run
+          # and the site would keep serving the previous build. Ask for it explicitly;
+          # a workflow_dispatch through the API is not suppressed. The dispatched run
+          # is the same gate-then-deploy pipeline, so a bad merge still ships nothing.
+          gh workflow run pages.yml --repo "$GITHUB_REPOSITORY" --ref main
+        env:
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
