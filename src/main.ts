@@ -784,7 +784,12 @@ if (oracleRun && oracleMode && oracleMessage && oracleVisual && oracleStatus) {
     const revision = ++oracleRevision;
     const isCurrent = (): boolean => revision === oracleRevision;
     attackRunning = true;
-    oracleRun.disabled = true;
+    const defensiveCheck = oracleMode.value === 'etm';
+    if (defensiveCheck) {
+      oracleRun.setAttribute('aria-disabled', 'true');
+    } else {
+      oracleRun.disabled = true;
+    }
     oracleStatus.className = 'status-line';
     oracleStatus.textContent = 'Checking the selected composition…';
     oracleVisual.textContent = '';
@@ -880,7 +885,11 @@ if (oracleRun && oracleMode && oracleMessage && oracleVisual && oracleStatus) {
       console.error('Oracle attack error:', e);
     } finally {
       attackRunning = false;
-      oracleRun.disabled = false;
+      if (defensiveCheck) {
+        oracleRun.removeAttribute('aria-disabled');
+      } else {
+        oracleRun.disabled = false;
+      }
     }
   });
 }

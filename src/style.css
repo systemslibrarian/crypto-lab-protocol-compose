@@ -297,11 +297,13 @@ button:disabled {
   cursor: not-allowed;
 }
 
-#ex1-run[aria-disabled="true"] {
+#ex1-run[aria-disabled="true"],
+#oracle-run[aria-disabled="true"] {
   cursor: not-allowed;
 }
 
-#ex1-run[aria-disabled="true"]:not(:focus-visible) {
+#ex1-run[aria-disabled="true"]:not(:focus-visible),
+#oracle-run[aria-disabled="true"]:not(:focus-visible) {
   opacity: 0.5;
 }
 

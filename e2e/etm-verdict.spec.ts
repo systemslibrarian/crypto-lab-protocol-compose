@@ -16,9 +16,11 @@ test('an inconclusive EtM check retires the earlier rejection verdict', async ({
 
   await page.evaluate(() => {
     // Simulate an unexpected result without opening the modified packet.
+    let checks = 0;
     const verify = crypto.subtle.verify;
     const decrypt = crypto.subtle.decrypt;
     crypto.subtle.verify = async () => {
+      document.body.dataset.classroomChecks = String(++checks);
       await new Promise<void>((resolve) => {
         document.addEventListener('finish-classroom-check', () => resolve(), { once: true });
         document.body.dataset.classroomCheckPending = 'true';
@@ -34,6 +36,11 @@ test('an inconclusive EtM check retires the earlier rejection verdict', async ({
   await run.press('Enter');
   await expect(page.locator('body')).toHaveAttribute('data-classroom-check-pending', 'true');
   await expect(status).toHaveText('Checking the selected composition…');
+  await expect(run).toBeFocused();
+  await expect(run).toHaveAttribute('aria-disabled', 'true');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('body')).toHaveAttribute('data-classroom-checks', '1');
+  await expect(status).toHaveText('Checking the selected composition…');
   await expect(visual).toBeEmpty();
   await expect(counter).toBeEmpty();
   await page.evaluate(() => document.dispatchEvent(new Event('finish-classroom-check')));
@@ -41,6 +48,8 @@ test('an inconclusive EtM check retires the earlier rejection verdict', async ({
   await expect(status).not.toHaveClass(/verdict-safe/);
   await expect(visual).toContainText('did not observe a MAC rejection before decryption');
   await expect(counter).toBeEmpty();
+  await expect(run).toBeFocused();
+  await expect(run).toBeEnabled();
   const scan = await new AxeBuilder({ page }).include('#oracle-status')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(scan.violations).toEqual([]);
