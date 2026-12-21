@@ -54,3 +54,42 @@ test('an inconclusive EtM check retires the earlier rejection verdict', async ({
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(scan.violations).toEqual([]);
 });
+
+test('a defensive EtM check can retry after transient key setup failure', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => {
+    const generateKey = SubtleCrypto.prototype.generateKey;
+    let failedSetups = 0;
+    const wrapped = function (this: SubtleCrypto, ...args: unknown[]) {
+      const algorithm = args[0] as string | { name?: string };
+      if (typeof algorithm !== 'string' && algorithm.name === 'AES-CBC') {
+        failedSetups += 1;
+        if (failedSetups === 2) SubtleCrypto.prototype.generateKey = generateKey;
+        return Promise.reject(new DOMException('Temporary classroom setup interruption', 'OperationError'));
+      }
+      return Reflect.apply(generateKey, this, args);
+    };
+    SubtleCrypto.prototype.generateKey = wrapped;
+  });
+
+  await page.goto('.');
+  await expect(page.locator('#ex1-hint')).toContainText('Key setup failed.');
+  await page.locator('#oracle-mode').selectOption('etm');
+  await page.locator('#oracle-message').fill('Classroom record');
+  const run = page.locator('#oracle-run');
+  const status = page.locator('#oracle-status');
+  await run.press('Enter');
+  await expect(status).toContainText('The defensive check could not complete. No current rejection result.');
+  await expect(status).not.toHaveClass(/verdict-safe/);
+  await expect(page.locator('#oracle-visual')).toBeEmpty();
+  await expect(run).toBeFocused();
+  await expect(run).toBeEnabled();
+  await run.press('Enter');
+  await expect(status).toHaveClass(/verdict-safe/, { timeout: 3000 });
+  await expect(status).toContainText('rejects the modified packet before decryption');
+  await expect(run).toBeFocused();
+  await expect(run).toBeEnabled();
+  const scan = await new AxeBuilder({ page }).include('#oracle-status').include('#oracle-run')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});

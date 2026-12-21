@@ -501,6 +501,17 @@ for (const [, selector] of STATE_FIELDS) {
 }
 
 const suitePromise = createSuite();
+let classroomSuite: Promise<CryptoSuite> | undefined = suitePromise;
+
+async function getClassroomSuite(): Promise<CryptoSuite> {
+  const pending = classroomSuite ??= createSuite();
+  try {
+    return await pending;
+  } catch (error) {
+    if (classroomSuite === pending) classroomSuite = undefined;
+    throw error;
+  }
+}
 
 // ---------------------------------------------------------------------------
 // Exhibit 1 — seal the same message twice per mode, expose what repeats.
@@ -611,7 +622,6 @@ const ex1MessageA = document.querySelector<HTMLTextAreaElement>('#ex1-a');
 const ex1MessageB = document.querySelector<HTMLTextAreaElement>('#ex1-b');
 let ex1Revision = 0;
 if (ex1Run && ex1MessageA && ex1MessageB) {
-  let comparisonSuite: Promise<CryptoSuite> | undefined = suitePromise;
   let sealing = false;
   const clearSeal = (message: string): void => {
     for (const id of ['#ex1-mte', '#ex1-etm', '#ex1-eam', '#ex1-aead']) {
@@ -634,9 +644,8 @@ if (ex1Run && ex1MessageA && ex1MessageB) {
     try {
       let suite: CryptoSuite;
       try {
-        suite = await (comparisonSuite ??= createSuite());
+        suite = await getClassroomSuite();
       } catch {
-        comparisonSuite = undefined;
         if (revision === ex1Revision) {
           clearSeal(globalThis.crypto?.subtle
             ? 'Key setup failed. No current comparison. Press Seal both in every mode to retry.'
@@ -796,14 +805,16 @@ if (oracleRun && oracleMode && oracleMessage && oracleVisual && oracleStatus) {
     if (oracleCounter) oracleCounter.textContent = '';
     writeState();
     try {
-      const suite = await suitePromise;
+      const suite = await (defensiveCheck ? getClassroomSuite() : suitePromise);
       if (!isCurrent()) return;
       const mode = oracleMode.value;
       const msg = oracleMessage.value;
 
       if (!msg.trim()) {
         oracleVisual.textContent = '';
-        oracleStatus.textContent = 'Enter a message before running the attack.';
+        oracleStatus.textContent = defensiveCheck
+          ? 'Enter a message before checking the receiver.'
+          : 'Enter a message before running the attack.';
         return;
       }
 
@@ -880,7 +891,9 @@ if (oracleRun && oracleMode && oracleMessage && oracleVisual && oracleStatus) {
     } catch (e) {
       if (isCurrent()) {
         oracleStatus.className = 'status-line';
-        oracleStatus.textContent = 'Error: could not run attack. See console for details.';
+        oracleStatus.textContent = defensiveCheck
+          ? 'The defensive check could not complete. No current rejection result. Run the check again to retry.'
+          : 'Error: could not run attack. See console for details.';
       }
       console.error('Oracle attack error:', e);
     } finally {
