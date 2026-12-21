@@ -1,0 +1,66 @@
+{
+  "checkedUtc": "2026-12-21T13:39:12.176917+00:00",
+  "scope": "Bibliographic DOI, author and edition checks for defining constructions and secure-implementation standards. No changes to cryptographic algorithms, attack exercises, hardness estimates or existing research claims; rollout acceptance states unchanged.",
+  "records": [
+    {
+      "doi": "10.17487/RFC7366",
+      "crossrefDoi": "10.17487/rfc7366",
+      "title": "Encrypt-then-MAC for Transport Layer Security (TLS) and Datagram Transport Layer Security (DTLS)",
+      "authors": [
+        "P. Gutmann"
+      ],
+      "year": 2014,
+      "publisher": "RFC Editor",
+      "officialSource": "https://www.rfc-editor.org/info/rfc7366",
+      "primaryMetadataSource": "https://www.rfc-editor.org/rfc/rfc7366.txt",
+      "crossrefSource": "https://api.crossref.org/works/10.17487/RFC7366",
+      "catalogId": null,
+      "catalogIdentityStatus": "Unresolved after bounded DOI and title searches in both halves of the Master Catalog; no identity assigned.",
+      "citation": "P. Gutmann. Encrypt-then-MAC for Transport Layer Security (TLS) and Datagram Transport Layer Security (DTLS). RFC 7366, 2014."
+    },
+    {
+      "doi": "10.17487/RFC2104",
+      "crossrefDoi": "10.17487/rfc2104",
+      "title": "HMAC: Keyed-Hashing for Message Authentication",
+      "crossrefTitle": [
+        "HMAC: Keyed-Hashing for Message Authentication"
+      ],
+      "authors": [
+        "H. Krawczyk",
+        "M. Bellare",
+        "R. Canetti"
+      ],
+      "year": 1997,
+      "publisher": "RFC Editor",
+      "venue": "RFC Editor",
+      "crossrefPages": null,
+      "officialSource": "https://www.rfc-editor.org/info/rfc2104",
+      "crossrefSource": "https://api.crossref.org/works/10.17487/RFC2104",
+      "catalogId": "CL20103",
+      "catalogRowAtCheck": 44903,
+      "citation": "H. Krawczyk, M. Bellare, R. Canetti. HMAC: Keyed-Hashing for Message Authentication. RFC 2104, 1997."
+    },
+    {
+      "catalogId": "CL11469",
+      "catalogRowAtCheck": 35035,
+      "doi": "10.6028/NIST.SP.800-38D",
+      "crossrefDoi": "10.6028/nist.sp.800-38d",
+      "title": [
+        "Recommendation for block cipher modes of operation :"
+      ],
+      "subtitle": [
+        "GaloisCounter Mode (GCM) and GMAC"
+      ],
+      "authors": [
+        "M J Dworkin"
+      ],
+      "editors": [],
+      "year": 2007,
+      "publisher": "National Institute of Standards and Technology",
+      "crossrefPages": null,
+      "officialSource": "https://csrc.nist.gov/pubs/sp/800/38/d/final",
+      "crossrefSource": "https://api.crossref.org/works/10.6028/NIST.SP.800-38D",
+      "note": "Crossref splits title/subtitle and omits the slash in GaloisCounter; the visible title follows the official NIST publication title."
+    }
+  ]
+}

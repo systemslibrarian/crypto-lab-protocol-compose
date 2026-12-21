@@ -5,14 +5,16 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "npm run test:publish-request && tsc -b && vite build",
+    "build": "npm run reading:check && npm run test:publish-request && tsc -b && vite build",
     "preview": "vite preview",
     "test": "vitest run",
     "test:a11y": "playwright test",
     "test:a11y:node": "node test/a11y-audit.mjs",
     "deploy": "gh workflow run pages.yml --repo systemslibrarian/crypto-lab-protocol-compose --ref main",
     "test:publish-request": "node --test tests/publish-request.node.mjs",
-    "test:mutations": "node scripts/check-signcrypt-mutations.mjs"
+    "test:mutations": "node scripts/check-signcrypt-mutations.mjs",
+    "reading:write": "node scripts/reading-sync.mjs write",
+    "reading:check": "node scripts/reading-sync.mjs check"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
