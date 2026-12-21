@@ -1,4 +1,4 @@
-name: Publish reviewed Protocol Compose defensive setup retry
+name: Publish reviewed Protocol Compose defensive setup and contrast
 
 on:
   push:
@@ -22,9 +22,11 @@ jobs:
       - name: Verify reviewed parent and changed files
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD^)" = "881c213145126ea022b5c7df9ab685ba53a605b1"
+          test "$(git rev-parse HEAD^)" = "e682f585af227e87eaf4cee14eb09cc29aefa7a1"
           git diff --name-only HEAD^ HEAD | LC_ALL=C sort > /tmp/compose-student-reviewed-paths
-          printf '%s\n' .github/workflows/pages.yml e2e/etm-verdict.spec.ts src/main.ts | diff - /tmp/compose-student-reviewed-paths
+          printf '%s\n' .github/workflows/pages.yml e2e/comparison-setup.spec.ts src/style.css | diff - /tmp/compose-student-reviewed-paths
+          test "$(git rev-parse HEAD:e2e/comparison-setup.spec.ts)" = "cd5baeaca027caa622ff5a84aab5e802d8a999f7"
+          test "$(git rev-parse HEAD:src/style.css)" = "dc72db02a0bc93ee0d2a518a09bbf1efd91e261a"
           test "$(git rev-parse HEAD:e2e/etm-verdict.spec.ts)" = "6e77fb07048c935797aeb6656cfae1ac0348ab9c"
           test "$(git rev-parse HEAD:src/main.ts)" = "4137c4e5a6a182fc3bb26618486de66f8d971d54"
       - uses: actions/setup-node@v7
@@ -41,9 +43,9 @@ jobs:
         run: |
           set -euo pipefail
           cat > /tmp/compose-student-reviewed.sha256 <<'CHECKSUMS'
-          03729b6f2e91bb92a58452fe1f9734073e241c39ef6bbcca0801549a5b1faf10  dist/assets/index-BgPjl_kW.js
-          08570240a6eff3d369c49a30ed8fcf205d8db20caed50948b62a3cc85af3534e  dist/assets/index-DHaL1Pof.css
-          a97cd836afdebeb79e68a1a0801e65531d945e51909137ab53d35b8466ebccbb  dist/index.html
+          03729b6f2e91bb92a58452fe1f9734073e241c39ef6bbcca0801549a5b1faf10  dist/assets/index-Bme80fa3.js
+          c9f29f5463a1d195281be013b95187755dcb6c05d19cb4fe3f36b3e4907af749  dist/assets/index-CMgM3X6S.css
+          ac970e1b6e88bc62a152a58f619249372067c8aa80f62ae7ae3b874e00239b71  dist/index.html
           CHECKSUMS
           sha256sum --check /tmp/compose-student-reviewed.sha256
           test "$(find dist -type f | wc -l)" -eq 3
