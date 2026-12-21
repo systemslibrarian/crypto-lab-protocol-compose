@@ -39,8 +39,12 @@ describe('TLS timeline data', () => {
     expect(notes[0].composition).toContain('previous record');
     expect(notes[0].failureOrWin).toContain('BEAST');
     expect(notes[1].composition).toContain('explicit IV');
-    expect(notes[1].lesson).toContain('Lucky Thirteen');
-    expect(notes[2].composition).toContain('AEAD-only');
+    expect(notes[1].composition).toContain('Eligible CBC suites can negotiate Encrypt-then-MAC');
+    expect(notes[1].composition).toContain('TLS 1.2 also supports AEAD suites');
+    expect(notes[1].failureOrWin).toContain('Legacy CBC suites using MAC-then-Encrypt still carry timing risk');
+    expect(notes[1].lesson).toContain('negotiated cipher suite and extensions');
+    expect(notes[2].composition).toContain('All protected records use AEAD');
+    expect(notes[2].lesson).toContain('Early data (0-RTT) still requires separate replay safeguards');
     for (const note of notes) {
       expect(note.version).toBeTruthy();
       expect(note.lesson).toBeTruthy();
