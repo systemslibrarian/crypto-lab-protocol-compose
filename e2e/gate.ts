@@ -280,7 +280,8 @@ export async function boot(page: Page, theme: 'dark' | 'light'): Promise<void> {
   await expect(page.locator('#chk-aead')).toHaveValue('yes');
   await expect(page.locator('#chk-etm')).toHaveValue('yes');
   await expect(page.locator('#chk-order')).toHaveValue('etm');
-  await expect(page.locator('#tls-play')).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('#tls-play')).not.toHaveAttribute('aria-pressed');
+  await expect(page.locator('#tls-play')).toHaveAccessibleName('Play walkthrough');
 
   // Both explainer disclosures ship shut. `revealEverything()` used to open them
   // from script; here they are only ever opened by clicking their summary.
@@ -958,11 +959,12 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   await scanAt('Exhibit 5 stepped backwards to TLS 1.3');
 
   await page.locator('#tls-play').click();
-  await expect(page.locator('#tls-play')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('#tls-play')).toHaveText('Pause walkthrough');
+  await expect(page.locator('#tls-play')).not.toHaveAttribute('aria-pressed');
+  await expect(page.locator('#tls-play')).toHaveAccessibleName('Pause walkthrough');
   await scanAt('Exhibit 5 walkthrough playing');
   await page.locator('#tls-play').click();
-  await expect(page.locator('#tls-play')).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('#tls-play')).not.toHaveAttribute('aria-pressed');
+  await expect(page.locator('#tls-play')).toHaveAccessibleName('Play walkthrough');
   await scanAt('Exhibit 5 walkthrough paused');
 
   // ── Exhibit 6 — checklist verdicts ───────────────────────────────

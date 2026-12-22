@@ -391,7 +391,7 @@ return diff === 0;</code></pre>
       <div class="tls-dots" id="tls-dots" aria-hidden="true"></div>
       <div class="btn-row">
         <button id="tls-prev" type="button" aria-label="Previous TLS version">Previous</button>
-        <button id="tls-play" type="button" aria-pressed="false">Play walkthrough</button>
+        <button id="tls-play" type="button">Play walkthrough</button>
         <button id="tls-next" type="button" aria-label="Next TLS version">Next</button>
       </div>
       <article id="tls-card" class="card" role="region" aria-live="polite" aria-label="Current TLS version detail"></article>
@@ -1271,7 +1271,6 @@ function pauseTls(): void {
   window.clearInterval(tlsTimer);
   tlsTimer = null;
   if (tlsPlay) tlsPlay.textContent = 'Play walkthrough';
-  tlsPlay?.setAttribute('aria-pressed', 'false');
   tlsCard?.setAttribute('aria-live', 'polite');
 }
 
@@ -1298,7 +1297,6 @@ if (tlsPlay) {
       return;
     }
     tlsPlay.textContent = 'Pause walkthrough';
-    tlsPlay.setAttribute('aria-pressed', 'true');
     // Avoid announcing every auto-advance; manual prev/next still announce.
     tlsCard?.setAttribute('aria-live', 'off');
     tlsTimer = window.setInterval(() => {

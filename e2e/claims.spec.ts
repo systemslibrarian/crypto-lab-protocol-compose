@@ -683,20 +683,27 @@ test('the TLS walkthrough steps danger -> warn -> safe, dot matching badge', asy
 });
 
 test('play advances the walkthrough and pause actually stops it', async ({ page }) => {
+  const playback = page.locator('#tls-play');
   const version = () => text(page, '#tls-card h3');
+  await expect(playback).toHaveAccessibleName('Play walkthrough');
   const before = await version();
 
-  await page.locator('#tls-play').click();
-  await expect(page.locator('#tls-play')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('#tls-play')).toHaveText('Pause walkthrough');
+  await playback.press('Enter');
+  await expect(playback).not.toHaveAttribute('aria-pressed');
+  await expect(playback).toHaveAccessibleName('Pause walkthrough');
   // Auto-advance must not spam the live region; manual stepping still announces.
   await expect(page.locator('#tls-card')).toHaveAttribute('aria-live', 'off');
   await expect.poll(version, { timeout: 15_000 }).not.toBe(before);
 
-  await page.locator('#tls-play').click();
-  await expect(page.locator('#tls-play')).toHaveAttribute('aria-pressed', 'false');
-  await expect(page.locator('#tls-play')).toHaveText('Play walkthrough');
+  await playback.press('Space');
+  await expect(playback).not.toHaveAttribute('aria-pressed');
+  await expect(playback).toHaveAccessibleName('Play walkthrough');
   await expect(page.locator('#tls-card')).toHaveAttribute('aria-live', 'polite');
+  await expect(playback).toBeFocused();
+  const { violations } = await new AxeBuilder({ page })
+    .include('section[aria-labelledby="ex5-title"]')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(violations).toEqual([]);
   const paused = await version();
   await page.waitForTimeout(2500); // longer than the 1800ms auto-advance interval
   expect(await version()).toBe(paused);
@@ -714,7 +721,7 @@ test('manual TLS navigation stops autoplay and announces the selected card', asy
 
   await next.press('Enter');
   await expect(next).toBeFocused();
-  await expect(play).toHaveAttribute('aria-pressed', 'false');
+  await expect(play).not.toHaveAttribute('aria-pressed');
   await expect(card).toHaveAttribute('aria-live', 'polite');
   await page.clock.runFor(3600);
   await expect(card.getByRole('heading')).toHaveText('TLS 1.3');
