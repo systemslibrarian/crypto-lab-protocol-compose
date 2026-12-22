@@ -405,13 +405,14 @@ return diff === 0;</code></pre>
         <option value="yes">Yes</option>
         <option value="no">No</option>
       </select>
-      <label for="chk-etm">If not AEAD, is the MAC verified before decryption?</label>
-      <select id="chk-etm">
+      <p id="chk-mac-scope" class="note">The next two settings apply only to designs with a separate MAC. Select No for AEAD to use them.</p>
+      <label for="chk-etm">Is the MAC verified before decryption?</label>
+      <select id="chk-etm" aria-describedby="chk-mac-scope" disabled>
         <option value="yes">Yes</option>
         <option value="no">No</option>
       </select>
       <label for="chk-order">What composition order?</label>
-      <select id="chk-order">
+      <select id="chk-order" aria-describedby="chk-mac-scope" disabled>
         <option value="etm">Encrypt-then-MAC</option>
         <option value="mte">MAC-then-Encrypt</option>
         <option value="eam">Encrypt-and-MAC</option>
@@ -1325,7 +1326,10 @@ const chkOutput = document.querySelector<HTMLElement>('#chk-output');
 if (chkRun && chkAead && chkEtm && chkOrder && chkOutput) {
   for (const sel of [chkAead, chkEtm, chkOrder]) {
     sel.addEventListener('change', () => {
-      writeState();
+      const usesAead = chkAead.value === 'yes';
+      chkEtm.disabled = usesAead;
+      chkOrder.disabled = usesAead;
+      if (usesAead && sel !== chkAead) return;
       chkOutput.textContent = 'Selections changed. Evaluate this design to see a fresh result.';
     });
   }

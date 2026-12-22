@@ -978,8 +978,10 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   ];
   for (const [aead, etm, order, expected] of VERDICTS) {
     await page.locator('#chk-aead').selectOption(aead);
-    await page.locator('#chk-etm').selectOption(etm);
-    await page.locator('#chk-order').selectOption(order);
+    if (aead === 'no') {
+      await page.locator('#chk-etm').selectOption(etm);
+      await page.locator('#chk-order').selectOption(order);
+    }
     await page.locator('#chk-run').click();
     await expect(page.locator('#chk-output .badge')).toHaveText(expected);
     await scanAt(`Exhibit 6 verdict: aead=${aead} etm=${etm} order=${order}`);

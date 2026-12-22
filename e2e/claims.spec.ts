@@ -752,8 +752,10 @@ test('the checklist reaches every verdict it can give, naming the cause', async 
 
   for (const scenario of cases) {
     await page.selectOption('#chk-aead', scenario.aead);
-    await page.selectOption('#chk-etm', scenario.etm);
-    await page.selectOption('#chk-order', scenario.order);
+    if (scenario.aead === 'no') {
+      await page.selectOption('#chk-etm', scenario.etm);
+      await page.selectOption('#chk-order', scenario.order);
+    }
     await page.locator('#chk-run').click();
 
     const badge = page.locator('#chk-output .badge');
@@ -763,9 +765,9 @@ test('the checklist reaches every verdict it can give, naming the cause', async 
   }
 
   // The AEAD card reports the selected construction, with separate requirements.
-  await page.selectOption('#chk-aead', 'yes');
   await page.selectOption('#chk-etm', 'no');
   await page.selectOption('#chk-order', 'mte');
+  await page.selectOption('#chk-aead', 'yes');
   await page.locator('#chk-run').click();
   await expect(page.locator('#chk-output .badge')).toHaveClass(/badge-observed/);
   await expect(page.locator('#chk-output .note')).toContainText('separate-MAC selections apply to the non-AEAD designs');
@@ -857,8 +859,8 @@ test('shareable settings round-trip without message contents', async ({ page, co
   await page.selectOption('#oracle-mode', 'etm');
   await page.locator('#oracle-message').fill('shared=link');
   await page.selectOption('#tmg-mode', 'ct');
-  await page.selectOption('#chk-order', 'eam');
   await page.selectOption('#chk-aead', 'no');
+  await page.selectOption('#chk-order', 'eam');
   await page.selectOption('#chk-etm', 'no');
 
   const hash = await page.evaluate(() => location.hash);

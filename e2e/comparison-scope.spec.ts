@@ -191,6 +191,11 @@ test('same-page settings links retire older verdicts and remove legacy message t
   await page.goto('./?fixture=classroom#ex6-title');
   const output = page.locator('#chk-output');
   const evaluate = page.getByRole('button', { name: 'Evaluate this design' });
+  const order = page.locator('#chk-order');
+  const verifyFirst = page.locator('#chk-etm');
+  await expect(order).toBeDisabled();
+  await expect(verifyFirst).toBeDisabled();
+  await expect(order).toHaveAccessibleDescription(/Select No for AEAD to use them/);
   await evaluate.press('Enter');
   await expect(output).toContainText('AEAD selected');
 
@@ -198,7 +203,9 @@ test('same-page settings links retire older verdicts and remove legacy message t
     location.hash = 'ca=no&ce=yes&co=etm&a=classroom-legacy-message';
   });
   await expect(page.locator('#chk-aead')).toHaveValue('no');
-  await expect(page.locator('#chk-order')).toHaveValue('etm');
+  await expect(order).toBeEnabled();
+  await expect(verifyFirst).toBeEnabled();
+  await expect(order).toHaveValue('etm');
   await expect(output).toHaveText('Selections changed. Evaluate this design to see a fresh result.');
   await expect(output.locator('.badge')).toHaveCount(0);
   await expect(page).not.toHaveURL(/classroom-legacy-message/);
@@ -210,6 +217,8 @@ test('same-page settings links retire older verdicts and remove legacy message t
   await page.goBack();
   await expect(page).toHaveURL(/(?:#|&)ca=yes(?:&|$)/);
   await expect(page.locator('#chk-aead')).toHaveValue('yes');
+  await expect(order).toBeDisabled();
+  await expect(verifyFirst).toBeDisabled();
   await expect(output.locator('.badge')).toHaveCount(0);
   const { violations } = await new AxeBuilder({ page }).include('#chk-output')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
