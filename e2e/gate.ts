@@ -233,7 +233,12 @@ export async function boot(page: Page, theme: 'dark' | 'light'): Promise<void> {
   // named failure naming the locator.
   page.setDefaultTimeout(20_000);
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.addInitScript((t) => localStorage.setItem('theme', t), theme);
+  // Top frame only: init scripts also run in the Challenge's sandboxed Python frame, which has
+  // no storage and would throw there.
+  await page.addInitScript((t) => {
+    if (window.top !== window) return;
+    localStorage.setItem('theme', t);
+  }, theme);
   /* Not page.goto: a suite that navigates and starts asserting cannot
    * tell this lab's server from anyone else's. See e2e/identity.ts. */
   await assertThisLab(page, '.');
@@ -287,6 +292,10 @@ export async function boot(page: Page, theme: 'dark' | 'light'): Promise<void> {
   // from script; here they are only ever opened by clicking their summary.
   await expect(page.locator('details.explainer')).toHaveCount(2);
   await expect(page.locator('details[open]')).toHaveCount(0);
+
+  // The Python Challenge is mounted once Exhibits 1 and 7 have drawn, so every scan includes it.
+  await expect(page.locator('#challenge #student-code')).toBeVisible();
+  await expect(page.locator('#challenge details[open]')).toHaveCount(0);
 
   await settle(page);
   await expectNotBlank(page, `${theme} first paint`);
@@ -986,6 +995,19 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
     await expect(page.locator('#chk-output .badge')).toHaveText(expected);
     await scanAt(`Exhibit 6 verdict: aead=${aead} etm=${etm} order=${order}`);
   }
+
+  // ── The Python Challenge ──────────────────────────────────────────────────
+  // Every folded part open, once with a finished batch and once with a run that stopped on an error.
+  for (const summary of await page.locator('#challenge summary:visible').all()) await summary.click();
+  await page.locator('#student-load-worked').click();
+  await page.locator('#student-run').click();
+  await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'complete', { timeout: 120_000 });
+  await expect(page.locator('#student-wins')).toHaveText('10');
+  await scanAt('Challenge: a finished batch with every disclosure open');
+  await page.locator('#student-code').fill('def recover(oracle) -> bytes:\n    raise RuntimeError("stopped on purpose")\n');
+  await page.locator('#student-run').click();
+  await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'error', { timeout: 120_000 });
+  await scanAt('Challenge: a run that stopped on an error');
 }
 
 /** Exhibit 7's real controls, scanned after each honest, attacked and retired state. */

@@ -1,0 +1,364 @@
+{
+  "recordedAt": "2026-12-23T00:35:07.873Z",
+  "testFile": "test/order-recovery.test.ts",
+  "sourceSha256": "abb187aee7e8dafc413833e8af5a97e9717453bb6050d42ebf8ab67140a04f4f",
+  "baselineArtifactSha256": "90759f4551fe7385b14aba6b53ffeb07e866c45ad05d281066f889e4bd09cc29",
+  "restoredArtifactSha256": "90759f4551fe7385b14aba6b53ffeb07e866c45ad05d281066f889e4bd09cc29",
+  "mutations": [
+    {
+      "name": "a longer answer that begins with the secret counts as the right length",
+      "file": "src/challenge/order-recovery.ts",
+      "artifactSha256": "ae948654ffa269945c506f16817cca42d771d52c57ec36a2bdc081519949532c",
+      "failedTest": "needs exactly 16 bytes, every one of them right"
+    },
+    {
+      "name": "one wrong byte is forgiven",
+      "file": "src/challenge/order-recovery.ts",
+      "artifactSha256": "347ddb5c88a2a9fc3ac2aa549c4ecb08c11e3ffa8b089b4233be18db6da0ba09",
+      "failedTest": "needs exactly 16 bytes, every one of them right"
+    },
+    {
+      "name": "the first byte is not compared",
+      "file": "src/challenge/order-recovery.ts",
+      "artifactSha256": "a02ccdda6afcc06c593389edb8e551d965942c765627eb46a40de47f47a6ef7a",
+      "failedTest": "needs exactly 16 bytes, every one of them right"
+    },
+    {
+      "name": "the length is dropped from the win",
+      "file": "src/challenge/order-recovery.ts",
+      "artifactSha256": "ffd8b310875ef0698243c9464e520b2878c30bf1841ce047b1cdc9f9a3a9bcb5",
+      "failedTest": "needs exactly 16 bytes, every one of them right"
+    },
+    {
+      "name": "the bytes are dropped from the win",
+      "file": "src/challenge/order-recovery.ts",
+      "artifactSha256": "a6bce5c623ee15b04fa7da07c33c3cfa31a4ca7ce3c415bb2af7d90c59444828",
+      "failedTest": "needs exactly 16 bytes, every one of them right"
+    },
+    {
+      "name": "the answer is compared with a different secret",
+      "file": "src/challenge/order-recovery.ts",
+      "artifactSha256": "26fd53ea3e033afe23dad390ca87ba77ec8a1fa8cddcf4de1e8fd263371b770c",
+      "failedTest": "is won against MAC-then-encrypt, and the same program never wins against encrypt-then-MAC"
+    },
+    {
+      "name": "the MtE receiver says only accepted or refused",
+      "file": "src/challenge/order-recovery.ts",
+      "artifactSha256": "24f391273729c64282eaccfc28b79407d8eb130123cf3ba3835a3ae2c6cd1787",
+      "failedTest": "answers every record with the reply of the lab's receiver, and nothing else"
+    },
+    {
+      "name": "the reply also carries the decrypted text",
+      "file": "src/challenge/order-recovery.ts",
+      "artifactSha256": "fe35e205d59eef3325e25897cb72b9ccc3d5fe721652ff6bc487c870dec42159",
+      "failedTest": "answers every record with the reply of the lab's receiver, and nothing else"
+    },
+    {
+      "name": "the EtM receiver decrypts first",
+      "file": "src/challenge/order-recovery.ts",
+      "artifactSha256": "226696bdd1c8ff77e307a6f8861c3aa325d6f44db8ad04f195183721537d558f",
+      "failedTest": "is won against MAC-then-encrypt, and the same program never wins against encrypt-then-MAC"
+    },
+    {
+      "name": "the EtM receiver ignores the tag a student sends",
+      "file": "src/challenge/order-recovery.ts",
+      "artifactSha256": "200228576c5214217b5383df04c71a76e3fe07251a507614d6d5d4766aff8e8b",
+      "failedTest": "answers every record with the reply of the lab's receiver, and nothing else"
+    },
+    {
+      "name": "both exercises seal with MAC-then-encrypt",
+      "file": "src/challenge/order-recovery.ts",
+      "artifactSha256": "6aaac47e7258ac7252fb35daab892ecb2a3365d449afc7c94df3c79792efe4b5",
+      "failedTest": "pins the limits, the alphabet and what captured() discloses"
+    },
+    {
+      "name": "every game has the same secret",
+      "file": "src/challenge/order-recovery.ts",
+      "artifactSha256": "98de65c23d1e34f944b5d107c55f121b0ce03374fb133e27beb4e5fcce63d37e",
+      "failedTest": "draws a new key, a new IV and a new secret for every game"
+    },
+    {
+      "name": "the secret comes from a small alphabet",
+      "file": "src/challenge/order-recovery.ts",
+      "artifactSha256": "fb20e2ef99b4befa7778cf6ee267d0a29674625f7c138ae8851bcf55899511a9",
+      "failedTest": "draws a new key, a new IV and a new secret for every game"
+    },
+    {
+      "name": "every game has the same keys",
+      "file": "src/challenge/order-recovery.ts",
+      "artifactSha256": "30cd05ecc7cc3bc2e7b3956d8f41c5edda21b2af5cf6226323ccb5571643a58f",
+      "failedTest": "draws a new key, a new IV and a new secret for every game"
+    },
+    {
+      "name": "every game hands out the same record and IV",
+      "file": "src/challenge/order-recovery.ts",
+      "artifactSha256": "deb880eb34c5c0b24a61c03b80dfd9496087ccd657c64c37ca611bb3d3c06c38",
+      "failedTest": "draws a new key, a new IV and a new secret for every game"
+    },
+    {
+      "name": "more free calls than the page says",
+      "file": "src/challenge/order-recovery.ts",
+      "artifactSha256": "445ef379740d7b3986c3ed22a4900a665395f2cae2f9e5b7f5e33e182b011a0a",
+      "failedTest": "pins the limits, the alphabet and what captured() discloses"
+    },
+    {
+      "name": "the free call limit is not enforced",
+      "file": "src/challenge/order-recovery.ts",
+      "artifactSha256": "357ccf05bf70221fca117f75d8893fb6e3e628f7245cc30c549f8353295e5d6f",
+      "failedTest": "stops the game on a wrong answer type, a bad record or too many records or calls"
+    },
+    {
+      "name": "a shorter secret",
+      "file": "src/challenge/order-recovery.ts",
+      "artifactSha256": "4c069ce0a882c02f11dd325d3b6667f0a6e2446d4e3a52dffef728c6f2df984d",
+      "failedTest": "pins the limits, the alphabet and what captured() discloses"
+    },
+    {
+      "name": "a wider alphabet than the page says",
+      "file": "src/challenge/order-recovery.ts",
+      "artifactSha256": "00fc477b7e9760d02b4dbcf0e3f4710bdf81e91a410088d19178e1022d987b7f",
+      "failedTest": "pins the limits, the alphabet and what captured() discloses"
+    },
+    {
+      "name": "the EtM record loses its tag",
+      "file": "src/challenge/order-recovery.ts",
+      "artifactSha256": "0183ffcc9ca5c925c81df7e29f78ecf50317f5d0f8d4a6661db9164fa21767fc",
+      "failedTest": "pins the limits, the alphabet and what captured() discloses"
+    },
+    {
+      "name": "captured() also hands out the HMAC key",
+      "file": "src/challenge/order-recovery.ts",
+      "artifactSha256": "399b0198272e4a29f5309b7e1756055684a1897545f72aa671f07ee8c5278913",
+      "failedTest": "pins the limits, the alphabet and what captured() discloses"
+    },
+    {
+      "name": "captured() hands out the stored arrays, not copies",
+      "file": "src/challenge/order-recovery.ts",
+      "artifactSha256": "957308100704e3a277f90a850956aea1a9f9caf2480981ada44356daa7624c4c",
+      "failedTest": "pins the limits, the alphabet and what captured() discloses"
+    },
+    {
+      "name": "captured() accepts an argument",
+      "file": "src/challenge/order-recovery.ts",
+      "artifactSha256": "d0ddcbaaa9b817b2d9e340bec968906f72534582a87f99cd4675f9e2c12b810a",
+      "failedTest": "stops the game on a wrong answer type, a bad record or too many records or calls"
+    },
+    {
+      "name": "captured() accepts a list with something in it",
+      "file": "src/challenge/order-recovery.ts",
+      "artifactSha256": "95312bf3c6126bc3e8d81f1e4436792f250bf458cb2dcfedc68f76b274a710e6",
+      "failedTest": "stops the game on a wrong answer type, a bad record or too many records or calls"
+    },
+    {
+      "name": "longer ciphertexts are allowed",
+      "file": "src/challenge/order-recovery.ts",
+      "artifactSha256": "02ff2c10b1a3682b26a81c60e2e9f66da8dacefca7301f35325efe664fcff4df",
+      "failedTest": "pins the limits, the alphabet and what captured() discloses"
+    },
+    {
+      "name": "the tag size is wrong",
+      "file": "src/challenge/order-recovery.ts",
+      "artifactSha256": "e0dd64c401a1f7c16abae709eac67fdbe19f6fb0e2978d9fce4b5c886208df7c",
+      "failedTest": "pins the limits, the alphabet and what captured() discloses"
+    },
+    {
+      "name": "more records in one call than the page says",
+      "file": "src/challenge/order-recovery.ts",
+      "artifactSha256": "3c8375b6148642db5f29a4bc96c8480a034290986d9369105f22a815b4216aef",
+      "failedTest": "pins the limits, the alphabet and what captured() discloses"
+    },
+    {
+      "name": "a larger budget than the page says",
+      "file": "src/challenge/order-recovery.ts",
+      "artifactSha256": "02c79587db5c793a85f1119727e5e3491c47c5e9e5d296b775ef869ccc6d4dd1",
+      "failedTest": "pins the limits, the alphabet and what captured() discloses"
+    },
+    {
+      "name": "more calls than the page says",
+      "file": "src/challenge/order-recovery.ts",
+      "artifactSha256": "a5d3f3920fe7f9e9f2a6a341bd0963a1c45ac48eabb891b7f112197f1c4f0305",
+      "failedTest": "pins the limits, the alphabet and what captured() discloses"
+    },
+    {
+      "name": "the call limit is not enforced",
+      "file": "src/challenge/order-recovery.ts",
+      "artifactSha256": "0872bdcebd3454366b90832d61f0b370169bb1db4be826ef3e54f3bad42584ec",
+      "failedTest": "stops the game on a wrong answer type, a bad record or too many records or calls"
+    },
+    {
+      "name": "one record without a list is accepted",
+      "file": "src/challenge/order-recovery.ts",
+      "artifactSha256": "5ed136a574f75fa47bf5bdb1b4b7efaec17e8951928f2885ce3725b1fcff62b3",
+      "failedTest": "stops the game on a wrong answer type, a bad record or too many records or calls"
+    },
+    {
+      "name": "an empty list is accepted",
+      "file": "src/challenge/order-recovery.ts",
+      "artifactSha256": "1fd8d8ebf189e109a7166f41155fab961aaf30fdc0abd4efc228fcd539abd044",
+      "failedTest": "stops the game on a wrong answer type, a bad record or too many records or calls"
+    },
+    {
+      "name": "the batch limit is not enforced",
+      "file": "src/challenge/order-recovery.ts",
+      "artifactSha256": "b169e0cd598fe5c42e07bc3e14f1b42e93847ff40de82a44d1781422a4d65f81",
+      "failedTest": "stops the game on a wrong answer type, a bad record or too many records or calls"
+    },
+    {
+      "name": "the records of one call are counted as one",
+      "file": "src/challenge/order-recovery.ts",
+      "artifactSha256": "1146d480fdffd7a8878ea628e25743e661852ba7190c4ed1e035d01491f0a6be",
+      "failedTest": "stops the game on a wrong answer type, a bad record or too many records or calls"
+    },
+    {
+      "name": "the record budget is not enforced here",
+      "file": "src/challenge/order-recovery.ts",
+      "artifactSha256": "876a0eba121c480eafe5b6db7edfde57a8e2dcffba0d89ece42de5c28966927d",
+      "failedTest": "stops the game on a wrong answer type, a bad record or too many records or calls"
+    },
+    {
+      "name": "a record that is not a dictionary is passed on",
+      "file": "src/challenge/order-recovery.ts",
+      "artifactSha256": "3435ec09d0872ab1c645b1c58a6d997c7717f7c25f967ac97f9a4f3a393f6d96",
+      "failedTest": "stops the game on a wrong answer type, a bad record or too many records or calls"
+    },
+    {
+      "name": "extra keys are allowed",
+      "file": "src/challenge/order-recovery.ts",
+      "artifactSha256": "d9df7640317efddc5908b67374db5aac5c125fa32ca865f235a325ea5f14c8c6",
+      "failedTest": "stops the game on a wrong answer type, a bad record or too many records or calls"
+    },
+    {
+      "name": "missing keys are allowed",
+      "file": "src/challenge/order-recovery.ts",
+      "artifactSha256": "13ceeb8dcd85fbc65d490867db36844a95a8e67fab8b45f59fd33a10621ad0bf",
+      "failedTest": "stops the game on a wrong answer type, a bad record or too many records or calls"
+    },
+    {
+      "name": "the unexpected keys are not sorted",
+      "file": "src/challenge/order-recovery.ts",
+      "artifactSha256": "79044b6aa11208ad4192c4b4afc5cfbecf5d2a308c1727f9de2bb749a3097f5e",
+      "failedTest": "stops the game on a wrong answer type, a bad record or too many records or calls"
+    },
+    {
+      "name": "a longer IV is passed on",
+      "file": "src/challenge/order-recovery.ts",
+      "artifactSha256": "a128400fc2c4d5be4a7edc9b0407c66b0172b24a187a306fe7e9f713d4151c03",
+      "failedTest": "stops the game on a wrong answer type, a bad record or too many records or calls"
+    },
+    {
+      "name": "a ciphertext with a part block is passed on",
+      "file": "src/challenge/order-recovery.ts",
+      "artifactSha256": "c52e9a292feb07eeb9c401e2d05791fdabf3768e4d4ccde0b0cd547ad1996882",
+      "failedTest": "stops the game on a wrong answer type, a bad record or too many records or calls"
+    },
+    {
+      "name": "an empty ciphertext is passed on",
+      "file": "src/challenge/order-recovery.ts",
+      "artifactSha256": "7696be10408968d0372301dd6cce5cbf0b88980cea34295ac380027e54f43d49",
+      "failedTest": "stops the game on a wrong answer type, a bad record or too many records or calls"
+    },
+    {
+      "name": "a longer tag is passed on",
+      "file": "src/challenge/order-recovery.ts",
+      "artifactSha256": "aeff442a944db23dc273a1bd69df3279d2da5616a2dd210e436771c6e18abe4d",
+      "failedTest": "stops the game on a wrong answer type, a bad record or too many records or calls"
+    },
+    {
+      "name": "a list of numbers counts as a tag",
+      "file": "src/challenge/order-recovery.ts",
+      "artifactSha256": "9a21a305404801f7cb84b30c2eed50589a1be80f2a75ebe955c30ab4b2a1094b",
+      "failedTest": "stops the game on a wrong answer type, a bad record or too many records or calls"
+    },
+    {
+      "name": "text is quietly turned into bytes",
+      "file": "src/challenge/order-recovery.ts",
+      "artifactSha256": "f12a8f017d30c5c584cfafdc833d54e3103cd14ff27d8fbcb3ee7309ce614ff4",
+      "failedTest": "stops the game on a wrong answer type, a bad record or too many records or calls"
+    },
+    {
+      "name": "a list of numbers is quietly turned into bytes",
+      "file": "src/challenge/order-recovery.ts",
+      "artifactSha256": "bfa24d4a11feb728e3792f159301fa2d5d6d0b8f4610f2fa520155f10bf8b1bb",
+      "failedTest": "stops the game on a wrong answer type, a bad record or too many records or calls"
+    },
+    {
+      "name": "a number counts as an empty answer",
+      "file": "src/challenge/order-recovery.ts",
+      "artifactSha256": "b681bda303fbec195d7e708b1590c72e89069ea6d27531b07fc37326b54569c9",
+      "failedTest": "stops the game on a wrong answer type, a bad record or too many records or calls"
+    },
+    {
+      "name": "the MtE receiver gets the EtM explanation",
+      "file": "src/challenge/order-recovery.ts",
+      "artifactSha256": "b495c4cdcecf3354788f47e61ae769b9fdac625f94acfeaedc4db1a664990018",
+      "failedTest": "names the first thing that went wrong in plain words"
+    },
+    {
+      "name": "the whole plaintext gets the plain length message",
+      "file": "src/challenge/order-recovery.ts",
+      "artifactSha256": "8fb840cefb35487356bba0a776d2798983d48907352c885baa9ecfc33044fb53",
+      "failedTest": "names the first thing that went wrong in plain words"
+    },
+    {
+      "name": "an empty answer gets the plain length message",
+      "file": "src/challenge/order-recovery.ts",
+      "artifactSha256": "7bb4a5fc78f0768d0dbfebc24813124b9484d4b04b467b757c03b090380d2926",
+      "failedTest": "names the first thing that went wrong in plain words"
+    },
+    {
+      "name": "a near miss is explained as a success",
+      "file": "src/challenge/order-recovery.ts",
+      "artifactSha256": "a433c532ed8f08933be1f5add61cce1fee77c1d70ac1901243f5b538e712f3d4",
+      "failedTest": "names the first thing that went wrong in plain words"
+    },
+    {
+      "name": "one right byte is counted as many",
+      "file": "src/challenge/order-recovery.ts",
+      "artifactSha256": "513cde21b9a4166df9b9b292d09dda4a889134519af4ffa416364e1513cabd70",
+      "failedTest": "names the first thing that went wrong in plain words"
+    },
+    {
+      "name": "the refusals are not counted",
+      "file": "src/challenge/order-recovery.ts",
+      "artifactSha256": "e6e73e77cd4ff94a25d605b8f3ddcaf550be80cf8607f7e832baa9f76484d23f",
+      "failedTest": "names the first thing that went wrong in plain words"
+    },
+    {
+      "name": "the record keeps the wrong secret",
+      "file": "src/challenge/order-recovery.ts",
+      "artifactSha256": "6b19b032d4203d116db3d6e32397f3d4e0cb51c26dbd737820a2e4a2e1b9e9c3",
+      "failedTest": "records the replies and the secret with the result"
+    },
+    {
+      "name": "the record counts calls as records",
+      "file": "src/challenge/order-recovery.ts",
+      "artifactSha256": "9140e459ac7a97ec9e1280146070ff768b215308abc4a00eca1615482f1af0cb",
+      "failedTest": "records the replies and the secret with the result"
+    },
+    {
+      "name": "each reply is counted once only",
+      "file": "src/challenge/order-recovery.ts",
+      "artifactSha256": "8aad70edaa8f150e7ff6e3e1b92ebcc633ce9a4b2f7e35004c75e87f540adf70",
+      "failedTest": "records the replies and the secret with the result"
+    },
+    {
+      "name": "the explanation counts no records",
+      "file": "src/challenge/order-recovery.ts",
+      "artifactSha256": "9e31f5dbd588c8735f0d5f597dbb9c4420f537972455d0b5e67f3e97b390884b",
+      "failedTest": "records the replies and the secret with the result"
+    },
+    {
+      "name": "the page shows the raw lists of records",
+      "file": "src/challenge/order-recovery.ts",
+      "artifactSha256": "19cd0b65e69c1622e4f90fa3f0cd3b10fb2f7a484e91f28ab2e5e063d4ab6908",
+      "failedTest": "records the replies and the secret with the result"
+    },
+    {
+      "name": "the page hides where the rare reply is",
+      "file": "src/challenge/order-recovery.ts",
+      "artifactSha256": "1aa00469367de0d9e41bc8c80645547383ae258006b692d7d455492c66b14584",
+      "failedTest": "records the replies and the secret with the result"
+    }
+  ],
+  "allKilled": true
+}

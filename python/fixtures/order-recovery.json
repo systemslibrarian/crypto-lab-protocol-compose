@@ -1,0 +1,110 @@
+{
+  "source": "Keys, IVs and the secret were chosen for this fixture. AES-256-CBC vectors: NIST CAVP CBCMMT256.rsp (CAVS 11.1), ENCRYPT COUNT 0 and 2, DECRYPT COUNT 1, read from https://raw.githubusercontent.com/pyca/cryptography/main/vectors/cryptography_vectors/ciphers/AES/CBC/CBCMMT256.rsp. HMAC-SHA-256: RFC 4231 section 4.3, test case 2.",
+  "computed_with": "OpenSSL 3.0.13 command line: 'openssl enc -aes-256-cbc -K -iv' to seal (PKCS#7 padding), 'openssl enc -d -nopad' to decrypt the changed records, 'openssl dgst -sha256 -mac HMAC -macopt hexkey:' for every tag. A short Python script (scripts/order-recovery-fixture.py) applied each receiver's order of checks to that raw output: MtE checks the padding, then the length, then the tag; EtM checks the tag, then the padding. The same OpenSSL commands reproduce the CAVP and RFC 4231 values listed here. Neither the lab nor the kit produced these values.",
+  "aes_key": "603deb1015ca71be2b73aef0857d77811f352c073b6108d72d9810a30914dff4",
+  "mac_key": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+  "secret": "k3v9q0zt7m2xw5ra",
+  "mte": {
+    "iv": "000102030405060708090a0b0c0d0e0f",
+    "ciphertext": "0639aea9e1a75e6ece7cfa8df0072056108ad75c095ebf9d10a7296fa419584ce45c82b49f22083740527fd0320907ebd1ef4990dd6549fd41b5e57408a569f6",
+    "inner_tag": "2c0d33efa5193953a5b368b89346fb0960cdd300746f85249a5b4f29951182e2"
+  },
+  "etm": {
+    "iv": "f0f1f2f3f4f5f6f7f8f9fafbfcfdfeff",
+    "ciphertext": "ffbfbf505829dc038601e85b51df8faae9eeb7878327bc3ce7940250db616b5e",
+    "tag": "219caf2f14754685dcbceda40fcab226561a85669f9a340a94d6de39c66c02c0"
+  },
+  "mte_records": [
+    {
+      "name": "the captured record, unchanged",
+      "iv": "000102030405060708090a0b0c0d0e0f",
+      "ciphertext": "0639aea9e1a75e6ece7cfa8df0072056108ad75c095ebf9d10a7296fa419584ce45c82b49f22083740527fd0320907ebd1ef4990dd6549fd41b5e57408a569f6",
+      "reply": "ok"
+    },
+    {
+      "name": "only the first block, with the real IV",
+      "iv": "000102030405060708090a0b0c0d0e0f",
+      "ciphertext": "0639aea9e1a75e6ece7cfa8df0072056",
+      "reply": "decrypt-failed-before-mac"
+    },
+    {
+      "name": "only the first block, last IV byte set so that it decrypts to 01",
+      "iv": "000102030405060708090a0b0c0d0e6f",
+      "ciphertext": "0639aea9e1a75e6ece7cfa8df0072056",
+      "reply": "payload-too-short"
+    },
+    {
+      "name": "all four blocks, one bit of the first block flipped",
+      "iv": "000102030405060708090a0b0c0d0e0f",
+      "ciphertext": "0739aea9e1a75e6ece7cfa8df0072056108ad75c095ebf9d10a7296fa419584ce45c82b49f22083740527fd0320907ebd1ef4990dd6549fd41b5e57408a569f6",
+      "reply": "bad-mac-after-decrypt"
+    },
+    {
+      "name": "all four blocks, one bit of the last byte flipped",
+      "iv": "000102030405060708090a0b0c0d0e0f",
+      "ciphertext": "0639aea9e1a75e6ece7cfa8df0072056108ad75c095ebf9d10a7296fa419584ce45c82b49f22083740527fd0320907ebd1ef4990dd6549fd41b5e57408a569f7",
+      "reply": "decrypt-failed-before-mac"
+    },
+    {
+      "name": "the first three blocks",
+      "iv": "000102030405060708090a0b0c0d0e0f",
+      "ciphertext": "0639aea9e1a75e6ece7cfa8df0072056108ad75c095ebf9d10a7296fa419584ce45c82b49f22083740527fd0320907eb",
+      "reply": "decrypt-failed-before-mac"
+    }
+  ],
+  "etm_records": [
+    {
+      "name": "the captured record, unchanged",
+      "iv": "f0f1f2f3f4f5f6f7f8f9fafbfcfdfeff",
+      "ciphertext": "ffbfbf505829dc038601e85b51df8faae9eeb7878327bc3ce7940250db616b5e",
+      "tag": "219caf2f14754685dcbceda40fcab226561a85669f9a340a94d6de39c66c02c0",
+      "reply": "ok"
+    },
+    {
+      "name": "one bit of the IV flipped, old tag",
+      "iv": "f0f1f2f3f4f5f6f7f8f9fafbfcfdfefe",
+      "ciphertext": "ffbfbf505829dc038601e85b51df8faae9eeb7878327bc3ce7940250db616b5e",
+      "tag": "219caf2f14754685dcbceda40fcab226561a85669f9a340a94d6de39c66c02c0",
+      "reply": "bad-mac-before-decrypt"
+    },
+    {
+      "name": "only the first block, with a tag made with the MAC key",
+      "iv": "f0f1f2f3f4f5f6f7f8f9fafbfcfdfeff",
+      "ciphertext": "ffbfbf505829dc038601e85b51df8faa",
+      "tag": "7d03d730227ada957f74a367347a1293eef56ab64d838a587cef178987088949",
+      "reply": "decrypt-failed-after-mac"
+    },
+    {
+      "name": "only the first block, last IV byte set to 01, with a tag made with the MAC key",
+      "iv": "f0f1f2f3f4f5f6f7f8f9fafbfcfdfe9f",
+      "ciphertext": "ffbfbf505829dc038601e85b51df8faa",
+      "tag": "83f24e358a532268637a947db147d2d74c89ced12908ac823c17f590e9e76135",
+      "reply": "ok"
+    }
+  ],
+  "aes256_cbc_cavp": [
+    {
+      "key": "6ed76d2d97c69fd1339589523931f2a6cff554b15f738f21ec72dd97a7330907",
+      "iv": "851e8764776e6796aab722dbb644ace8",
+      "plaintext": "6282b8c05c5c1530b97d4816ca434762",
+      "ciphertext": "6acc04142e100a65f51b97adf5172c41"
+    },
+    {
+      "key": "fe8901fecd3ccd2ec5fdc7c7a0b50519c245b42d611a5ef9e90268d59f3edf33",
+      "iv": "bd416cb3b9892228d8f1df575692e4d0",
+      "plaintext": "8d3aa196ec3d7c9b5bb122e7fe77fb1295a6da75abe5d3a510194d3a8a4157d5c89d40619716619859da3ec9b247ced9",
+      "ciphertext": "608e82c7ab04007adb22e389a44797fed7de090c8c03ca8a2c5acd9e84df37fbc58ce8edb293e98f02b640d6d1d72464"
+    },
+    {
+      "key": "addf88c1ab997eb58c0455288c3a4fa320ada8c18a69cc90aa99c73b174dfde6",
+      "iv": "60cc50e0887532e0d4f3d2f20c3c5d58",
+      "ciphertext": "6cb4e2f4ddf79a8e08c96c7f4040e8a83266c07fc88dd0074ee25b00d445985a",
+      "plaintext": "98a8a9d84356bf403a9ccc384a06fe043dfeecb89e59ce0cb8bd0a495ef76cf0"
+    }
+  ],
+  "hmac_sha256_rfc4231_case2": {
+    "key": "4a656665",
+    "data": "7768617420646f2079612077616e7420666f72206e6f7468696e673f",
+    "hmac_sha256": "5bdcc146bf60754e6a042426089575c75a003f089d2739839dec58b964ec3843"
+  }
+}

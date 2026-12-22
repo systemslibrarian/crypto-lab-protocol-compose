@@ -718,10 +718,10 @@ button:disabled {
 /* Term glosses — plain-language on-ramp for jargon */
 .gloss {
   min-height: 24px;
-  padding: 0;
-  border: 0;
-  border-bottom: 1px dotted currentColor;
-  border-radius: 0;
+  padding: 0 0.15em;
+  border: 1px dotted var(--line-control);
+  border-bottom-color: currentColor;
+  border-radius: 0.2rem;
   background: transparent;
   color: inherit;
   font: inherit;
@@ -1048,3 +1048,46 @@ button:disabled {
 #further-reading ul { padding-left: 1.25rem; }
 #further-reading li + li { margin-top: 0.9rem; }
 #further-reading a { color: var(--text); text-decoration: underline; text-underline-offset: 0.12em; }
+
+/* ---- Student Challenge (the shared panel brings its own stylesheet) ---- */
+/* The shared stylesheet draws the callout and the two badges with --accent; this lab's accent is --focus. */
+.challenge-callout, #challenge { --accent: var(--focus); }
+.page > .challenge-callout { margin: 0; background: var(--panel); }
+.challenge-callout a { font-weight: 600; }
+#challenge {
+  /* The shared panel reads these names. They point at this lab's own colours. */
+  --student-accent: var(--focus);
+  --student-accent-hover: color-mix(in srgb, var(--focus) 70%, var(--text));
+  --student-accent-ink: var(--bg);
+  --student-bg: var(--bg);
+  --student-bg-raised: color-mix(in srgb, var(--panel) 75%, var(--bg) 25%);
+  --student-surface: var(--panel);
+  --student-surface-2: color-mix(in srgb, var(--panel) 85%, var(--bg) 15%);
+  --student-surface-3: var(--line);
+  --student-border: var(--line);
+  --student-border-strong: var(--line-control);
+  --student-text: var(--text);
+  --student-text-dim: var(--muted);
+  --student-text-muted: var(--muted);
+  --student-neutral: var(--muted);
+  --student-neutral-bg: color-mix(in srgb, var(--panel) 85%, var(--bg) 15%);
+  --student-ok: var(--safe);
+  --student-ok-bg: color-mix(in srgb, var(--safe) 14%, var(--panel));
+  --student-ok-ink: var(--text);
+  --student-warning: var(--warn);
+  --student-warning-bg: color-mix(in srgb, var(--warn) 14%, var(--panel));
+  --student-alarm: var(--danger);
+  --student-alarm-bg: color-mix(in srgb, var(--danger) 14%, var(--panel));
+  --student-alarm-ink: var(--text);
+  --student-mono: 'IBM Plex Mono', 'Consolas', 'Menlo', monospace;
+  --student-display: 'IBM Plex Sans', 'Segoe UI', sans-serif;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  padding: 1rem;
+  /* Clears the sticky Crypto Lab bar when a link scrolls to the panel. */
+  scroll-margin-top: 5rem;
+}
+#challenge, #challenge :is(#student-code, input, select, pre, code) { font-variant-ligatures: none; }
+#challenge pre code { padding: 0; border: 0; background: none; font-size: inherit; }
+#challenge .student-query code { padding: 0; border: 0; background: none; border-radius: 0; }
+#challenge .student-transcript { max-height: min(32rem, 70vh); overflow-y: auto; }

@@ -6,6 +6,8 @@ crypto-lab-protocol-compose is a browser demo of protocol composition safety usi
 
 Exhibit 7 extends the composition question to signatures and public-key encryption (ECDH P-256 ECIES + Ed25519, WebCrypto).
 
+After the exhibits, a Python Challenge lets students write the padding oracle attack themselves: the program reads a secret from the error replies of the lab's MAC-then-Encrypt receiver, and the same program then runs against the Encrypt-then-MAC receiver, where it wins no game.
+
 ## When to Use It
 
 - Use it when reviewing legacy AES-CBC + HMAC designs, because the demo shows exactly how MtE requires decryption before MAC validation.
@@ -20,6 +22,49 @@ Exhibit 7 extends the composition question to signatures and public-key encrypti
 **[systemslibrarian.github.io/crypto-lab-protocol-compose](https://systemslibrarian.github.io/crypto-lab-protocol-compose/)**
 
 The demo lets you encrypt a live message across composition modes and inspect resulting ciphertext/tag outputs. The four cards report the observed ciphertext lengths. The comparison uses the complete byte strings. Expand any abbreviated ciphertext or tag preview to inspect both full values. Web Crypto AES-CBC uses PKCS#7 padding, so the three CBC cards expose padded lengths. The AES-GCM card compares the two seals directly. It uses empty associated data and does not perform authenticated opening. You can seal two messages side by side to surface the Encrypt-and-MAC equality leak, execute the padding oracle runner — whose live CBC mechanism diagram lights up the attacker-controlled byte and flips the matching plaintext byte green in step with the recovery — recover a real truncated HMAC tag through a deterministic comparison-work oracle that models a naive comparison's timing leak, examine a classroom model of the CRIME length leak whose measurements can be inconclusive, step through the TLS evolution walkthrough, and compute risk with the protocol safety checklist. Newcomer on-ramp: jargon terms (MAC, IV/nonce, AEAD, padding oracle) offer inline definitions opened by keyboard, click, or touch, a "four orders as a spectrum" map frames each attack before you run it, and the AEAD exhibit separates composition order from nonce allocation, authenticated context and replay handling. The cryptographic exhibits use real WebCrypto operations; the timing chart deliberately counts comparisons instead of claiming noisy JavaScript wall-clock measurements, while the timeline and checklist are explanatory controls. Technique and checklist selections can be shared in the URL. Opening a shared configuration, including in an already open lesson, applies its selections and clears a verdict if its inputs change. Choose Evaluate this design to see a result for those selections. Messages stay in the tab. The lesson removes legacy message fields from the address and ignores their contents.
+
+## Challenge: Read a Secret from Error Replies, Then Swap the Order
+
+The [Challenge panel](https://systemslibrarian.github.io/crypto-lab-protocol-compose/#challenge)
+comes after Exhibit 7. Students write and run Python in the page. It has two exercises at
+intermediate level, and one program serves both.
+
+| Exercise | What the program receives | What it must return |
+| --- | --- | --- |
+| MAC-then-Encrypt | a captured record `{iv, ciphertext}` made by `sealMtE`, and the replies of `openMtE` to changed copies | the 16-byte secret |
+| Encrypt-then-MAC | a captured record `{iv, ciphertext, tag}` made by `sealEtM`, and the replies of `openEtM` to changed copies | the 16-byte secret |
+
+Every game makes new AES and HMAC keys with `createSuite()`, a new secret of 16 characters from a to z
+and 0 to 9 with `randomSecret()`, and a new random IV. `oracle.captured()` returns the record
+(free, 8 calls). `oracle.send(records)` takes a list of up to 256 changed records and returns
+each record's `reason` text from the lab's own receiver: `decrypt-failed-before-mac`,
+`payload-too-short`, `bad-mac-after-decrypt` or `ok` for MAC-then-Encrypt, and
+`bad-mac-before-decrypt`, `decrypt-failed-after-mac` or `ok` for Encrypt-then-MAC. A record
+has the same keys as the captured one, a 16-byte IV, 1 to 4 whole ciphertext blocks and, for
+Encrypt-then-MAC, a 32-byte tag. One game allows 64 calls and 4,608 records. A plaintext is
+never returned.
+
+A game is won only when the program returns exactly 16 bytes and every byte equals the secret.
+Predicted and measured: the worked program sends the first ciphertext block with 256 IVs for
+each byte (4,096 records) and wins every MAC-then-Encrypt game, because a one-block record with
+valid padding is answered `payload-too-short` and one with bad padding
+`decrypt-failed-before-mac`. Unchanged, it wins no Encrypt-then-MAC game: every changed record
+is answered `bad-mac-before-decrypt` before decryption, so it stops after 256 records and
+returns 16 question marks. The starter and a control that counts only `ok` as valid padding
+win no game either. A guess is right with probability 36^-16. An exception, a wrong return type,
+a broken limit or a timeout stops the run as an error and is never counted as a win. The
+result is about this lab's two classroom receivers, not about a real TLS library.
+
+The rules of the game are in `src/challenge/order-recovery.ts`. They call the lab's own
+`sealMtE`, `openMtE`, `sealEtM` and `openEtM` in `src/compose.ts`, which are unchanged.
+Python runs in the browser with Pyodide, which is served from this site and is loaded only after
+the first run.
+
+**Python kit.** The panel links to `protocol-compose-python-kit.zip`, which plays the same games
+on your own computer. It needs Python 3.10 or newer and nothing else. Its source is in
+[`python/`](python/), with its own [README](python/README.md), a small AES-256 checked against
+NIST CAVP vectors, and records made with the OpenSSL command line
+(`scripts/order-recovery-fixture.py`).
 
 ## What Can Go Wrong
 
@@ -72,9 +117,27 @@ does not establish its intended recipient.
 
 - `npm run dev` — local dev server.
 - `npm run build` — type-check and produce the production bundle.
-- `npm test` — Vitest suite covering the live crypto: composition round-trips, tamper rejection, byte-for-byte padding-oracle recovery, the E&M equality leak, CRIME compression recovery, comparison-work modeling of a timing leak and its fixed-work defense, and measured WCAG AA contrast for every color token in both themes.
+- `npm test` — the Python kit tests, then the Vitest suite covering the live crypto: composition round-trips, tamper rejection, byte-for-byte padding-oracle recovery, the E&M equality leak, CRIME compression recovery, comparison-work modeling of a timing leak and its fixed-work defense, and measured WCAG AA contrast for every color token in both themes.
 - `npm run test:mutations` — six concrete Exhibit 7 source mutations with build/served-byte/restoration checks.
 - `npm run test:a11y` — real-browser accessibility audit (Playwright + axe-core, WCAG 2.0/2.1 A + AA) run against the production build on the dark-only page. Run `npm run build` first.
+
+## Build & Verify
+
+```bash
+npm test                          # Python kit tests, then the unit tests
+npm run build                     # type check and production build
+npm run test:a11y                 # browser and accessibility tests on that build
+npm run test:challenge-mutations  # proves that the Challenge tests notice a broken rule
+```
+
+- **85 unit tests**, 10 of them for the Challenge. They reproduce records made with the OpenSSL
+  command line and the HMAC-SHA-256 example of RFC 4231, test case 2.
+- **16 tests for the Python kit**, which has its own Python version of both receivers.
+- **70 browser tests**, 16 of them for the Challenge. They run real Python in the page, and the
+  accessibility gate scans the panel after a finished run and after an error.
+- **59 deliberate mistakes** in the rules of the Challenge, applied one at a time. Each one
+  changes the production build and makes a named test fail. The measured hashes are in
+  `mutation-evidence-challenge.json`.
 
 ---
 

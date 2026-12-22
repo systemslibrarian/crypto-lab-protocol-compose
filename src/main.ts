@@ -1,5 +1,6 @@
 import { signcryptMarkup, wireSigncrypt } from './signcrypt-panel';
 import './style.css';
+import { openProtocolComposeChallenge } from './student-challenge';
 import {
   type CryptoSuite,
   createSuite,
@@ -89,6 +90,7 @@ app.innerHTML = `
         </p>
       </aside>
     </header>
+    <aside class="challenge-callout" aria-label="Student challenge"><a href="#challenge">🎯 Challenge — write your own attack in Python and measure it →</a></aside>
 
     <main class="stack" id="main-content" tabindex="-1">
     <section class="panel intro" aria-labelledby="intro-title">
@@ -423,6 +425,8 @@ return diff === 0;</code></pre>
     ${signcryptMarkup()}
     </main>
 
+    <section id="challenge" class="challenge-shell" aria-label="Challenge"></section>
+
     <footer class="hero" role="contentinfo">
       <p>Related demos:
         <a href="https://systemslibrarian.github.io/crypto-lab-padding-oracle/">crypto-lab-padding-oracle</a>,
@@ -622,6 +626,8 @@ const ex1Match = document.querySelector<HTMLButtonElement>('#ex1-match');
 const ex1MessageA = document.querySelector<HTMLTextAreaElement>('#ex1-a');
 const ex1MessageB = document.querySelector<HTMLTextAreaElement>('#ex1-b');
 let ex1Revision = 0;
+/** The latest seal of Exhibit 1. The Challenge waits for the first one, which changes the page's height. */
+let ex1Sealed: Promise<void> = Promise.resolve();
 if (ex1Run && ex1MessageA && ex1MessageB) {
   let sealing = false;
   const clearSeal = (message: string): void => {
@@ -636,7 +642,7 @@ if (ex1Run && ex1MessageA && ex1MessageB) {
     clearSeal('Messages changed — press “Seal both in every mode” to re-seal.');
   };
 
-  ex1Run.addEventListener('click', async () => {
+  const sealBothMessages = async (): Promise<void> => {
     if (sealing) return;
     sealing = true;
     const revision = ++ex1Revision;
@@ -665,7 +671,8 @@ if (ex1Run && ex1MessageA && ex1MessageB) {
       sealing = false;
       ex1Run.removeAttribute('aria-disabled');
     }
-  });
+  };
+  ex1Run.addEventListener('click', () => { ex1Sealed = sealBothMessages(); });
   if (ex1Match) {
     ex1Match.addEventListener('click', () => {
       ex1MessageB.value = ex1MessageA.value;
@@ -1385,4 +1392,11 @@ applyStateFromUrl();
 window.addEventListener('hashchange', applyStateFromUrl);
 ex1Run?.click();
 
-void wireSigncrypt(badge);
+const signcryptReady = wireSigncrypt(badge);
+
+// The Python Challenge stands after every exhibit. Exhibits 1 and 7 finish drawing after their
+// key work, so the panel is mounted then: a link to #challenge or #share= lands on it.
+const challenge = document.getElementById('challenge');
+if (challenge) {
+  void Promise.allSettled([ex1Sealed, signcryptReady]).then(() => openProtocolComposeChallenge(challenge));
+}
