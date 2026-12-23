@@ -91,6 +91,18 @@ app.innerHTML = `
       </aside>
     </header>
     <aside class="challenge-callout" aria-label="Student challenge"><a href="#challenge">🎯 Challenge — write your own attack in Python and measure it →</a></aside>
+    <nav class="exhibit-strip" aria-label="Exhibits">
+      <ol role="list">
+        <li><a class="exhibit-strip-item" href="#ex1-title"><span class="exhibit-strip-num" aria-hidden="true">01</span> Three CBC/HMAC Orders and AES-GCM</a></li>
+        <li><a class="exhibit-strip-item" href="#ex2-title"><span class="exhibit-strip-num" aria-hidden="true">02</span> The Padding Oracle, Live</a></li>
+        <li><a class="exhibit-strip-item" href="#ex3-title"><span class="exhibit-strip-num" aria-hidden="true">03</span> Tag Comparison Work and Timing</a></li>
+        <li><a class="exhibit-strip-item" href="#ex4-title"><span class="exhibit-strip-num" aria-hidden="true">04</span> A Different Seam: Compress-then-Encrypt (CRIME)</a></li>
+        <li><a class="exhibit-strip-item" href="#ex5-title"><span class="exhibit-strip-num" aria-hidden="true">05</span> How TLS Learned This Lesson</a></li>
+        <li><a class="exhibit-strip-item" href="#ex6-title"><span class="exhibit-strip-num" aria-hidden="true">06</span> Review Record Composition</a></li>
+        <li><a class="exhibit-strip-item" href="#ex7-title"><span class="exhibit-strip-num" aria-hidden="true">07</span> The Public-Key Seam: Sign and Encrypt</a></li>
+        <li><a class="exhibit-strip-item" href="#challenge"><span class="exhibit-strip-num" aria-hidden="true">08</span> Challenge</a></li>
+      </ol>
+    </nav>
 
     <main class="stack" id="main-content" tabindex="-1">
     <section class="panel intro" aria-labelledby="intro-title">
@@ -427,15 +439,6 @@ return diff === 0;</code></pre>
 
     <section id="challenge" class="challenge-shell" aria-label="Challenge"></section>
 
-    <footer class="hero" role="contentinfo">
-      <p>Related demos:
-        <a href="https://systemslibrarian.github.io/crypto-lab-padding-oracle/">crypto-lab-padding-oracle</a>,
-        <a href="https://systemslibrarian.github.io/crypto-lab-aes-modes/">crypto-lab-aes-modes</a>,
-        <a href="https://systemslibrarian.github.io/crypto-lab-nonce-guard/">crypto-lab-nonce-guard</a>,
-        <a href="https://systemslibrarian.github.io/crypto-lab-timing-oracle/">crypto-lab-timing-oracle</a>,
-        <a href="https://systemslibrarian.github.io/crypto-lab-mac-race/">crypto-lab-mac-race</a></p>
-      <p>"So whether you eat or drink or whatever you do, do it all for the glory of God." — 1 Corinthians 10:31</p>
-    </footer>
   </div>
 `;
 
@@ -448,6 +451,24 @@ app.addEventListener('click', (event) => {
   definition.hidden = !expanded;
   control.setAttribute('aria-expanded', String(expanded));
 });
+
+// The exhibit strip marks the part being read: a part is current from the moment its heading
+// reaches the line just under the sticky Crypto Lab bar. Above the first exhibit the mark stays put.
+const stripLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('nav.exhibit-strip a.exhibit-strip-item'));
+const stripTargets = stripLinks.map((link) => document.getElementById(link.hash.slice(1)));
+function markCurrentExhibit(): void {
+  let current = -1;
+  stripTargets.forEach((target, i) => {
+    if (target && target.getBoundingClientRect().top <= 100) current = i;
+  });
+  if (current < 0) return;
+  stripLinks.forEach((link, i) => {
+    if (i === current) link.setAttribute('aria-current', 'true');
+    else link.removeAttribute('aria-current');
+  });
+}
+markCurrentExhibit();
+window.addEventListener('scroll', markCurrentExhibit, { passive: true });
 
 // ---------------------------------------------------------------------------
 // Shareable deep-link state. Every persisted control maps to one short query

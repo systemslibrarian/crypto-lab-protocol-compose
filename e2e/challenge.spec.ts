@@ -139,10 +139,14 @@ test.describe('Python Challenge, this lab', () => {
     });
   }
 
-  test('the callout stands right after the hero and the panel right before the footer', async ({ page }) => {
+  test('the callout stands right after the hero and the panel last in the column, before Further reading and the footer', async ({ page }) => {
     await page.goto('.');
     await expect(page.locator('.cl-hero + .challenge-callout')).toHaveAttribute('aria-label', 'Student challenge');
-    await expect(page.locator('main#main-content + #challenge + footer')).toHaveCount(1);
+    // The shared lab layout: the exhibit strip after the callout, the panel after the exhibits and last in
+    // their column, then Further reading, Related demos and the scripture footer, in that order.
+    await expect(page.locator('.challenge-callout + nav.exhibit-strip + main#main-content')).toHaveCount(1);
+    await expect(page.locator('main#main-content + #challenge:last-child')).toHaveCount(1);
+    await expect(page.locator('#further-reading + .related-demos + footer.scripture-footer:last-child')).toHaveCount(1);
     await expect(page.locator('#challenge')).toHaveAttribute('aria-label', 'Challenge');
   });
 });

@@ -129,12 +129,6 @@ npm run test:challenge-mutations  # proves that the Challenge tests notice a bro
   changes the production build and makes a named test fail. The measured hashes are in
   `mutation-evidence-challenge.json`.
 
----
-
-*Part of the [Crypto Lab](https://crypto-lab.systemslibrarian.dev/) suite.*
-
-*"So whether you eat or drink or whatever you do, do it all for the glory of God." — 1 Corinthians 10:31*
-
 ## Further reading
 
 <!-- BEGIN GENERATED FURTHER READING -->
@@ -166,3 +160,9 @@ The page and this list share `src/reading.json`. Run `npm run reading:write` in 
 - [Iron Letter](https://systemslibrarian.github.io/crypto-lab-iron-letter/)
 
 <!-- END GENERATED RELATED DEMOS -->
+
+---
+
+*Part of the [Crypto Lab](https://crypto-lab.systemslibrarian.dev/) suite.*
+
+*"So whether you eat or drink or whatever you do, do it all for the glory of God." — 1 Corinthians 10:31*
