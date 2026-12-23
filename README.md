@@ -60,7 +60,7 @@ The rules of the game are in `src/challenge/order-recovery.ts`. They call the la
 Python runs in the browser with Pyodide, which is served from this site and is loaded only after
 the first run.
 
-**Python kit.** The panel links to `protocol-compose-python-kit.zip`, which plays the same games
+**Python kit.** Run only your own or trusted Python files. The native kit runs them with your local account’s permissions. The panel links to `protocol-compose-python-kit.zip`, which plays the same games
 on your own computer. It needs Python 3.10 or newer and nothing else. Its source is in
 [`python/`](python/), with its own [README](python/README.md), a small AES-256 checked against
 NIST CAVP vectors, and records made with the OpenSSL command line
