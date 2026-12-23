@@ -1,0 +1,8 @@
+[
+  { "id": "padding-oracle", "title": "Padding Oracle" },
+  { "id": "timing-oracle", "title": "Timing Oracle" },
+  { "id": "nonce-guard", "title": "Nonce Guard" },
+  { "id": "aes-modes", "title": "AES Modes" },
+  { "id": "mac-race", "title": "MAC Race" },
+  { "id": "iron-letter", "title": "Iron Letter" }
+]

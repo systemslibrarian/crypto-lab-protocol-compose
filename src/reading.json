@@ -1,5 +1,45 @@
 [
   {
+    "label": "Generic composition of encryption and a MAC",
+    "citation": "Mihir Bellare, Chanathip Namprempre. Authenticated Encryption: Relations among Notions and Analysis of the Generic Composition Paradigm. Advances in Cryptology – ASIACRYPT 2000, LNCS 1976, Springer, 2000, pp. 531-545.",
+    "doi": "10.1007/3-540-44448-3_41",
+    "catalogId": "CL615",
+    "checkedUtc": "2026-12-23",
+    "note": "Relates the notions of authenticated encryption and analyses the generic ways of building it from an encryption scheme and a MAC, among them the Encrypt-and-MAC, MAC-then-Encrypt and Encrypt-then-MAC orders that Exhibit 1 seals side by side and that the Challenge's two games compare."
+  },
+  {
+    "label": "Padding-oracle attack on CBC",
+    "citation": "Serge Vaudenay. Security Flaws Induced by CBC Padding — Applications to SSL, IPSEC, WTLS... Advances in Cryptology – EUROCRYPT 2002, LNCS 2332, Springer, 2002, pp. 534-545.",
+    "doi": "10.1007/3-540-46035-7_35",
+    "catalogId": "CL18840",
+    "checkedUtc": "2026-12-23",
+    "note": "Shows that a receiver whose acknowledgment or error message reveals whether a chosen CBC ciphertext decrypts to a valid format allows an efficient side-channel attack, with applications to SSL/TLS, IPsec and WTLS: the padding oracle that Exhibit 2 runs against MAC-then-Encrypt and that the Challenge's first game asks you to write."
+  },
+  {
+    "label": "Lucky Thirteen timing attack on TLS",
+    "citation": "Nadhem J. AlFardan, Kenneth G. Paterson. Lucky Thirteen: Breaking the TLS and DTLS Record Protocols. 2013 IEEE Symposium on Security and Privacy, 2013, pp. 526-540.",
+    "doi": "10.1109/sp.2013.42",
+    "catalogId": "CL18460",
+    "checkedUtc": "2026-12-23",
+    "note": "Recovers plaintext from TLS and DTLS records through a timing analysis of decryption processing, with experiments against implementations including OpenSSL: the CBC record timing attack that the page's opening names and that Exhibit 3 sets apart from its comparison-work model."
+  },
+  {
+    "label": "Compression leaks plaintext through length",
+    "citation": "John Kelsey. Compression and Information Leakage of Plaintext. Fast Software Encryption (FSE 2002), LNCS 2365, Springer, 2002, pp. 263-276.",
+    "doi": "10.1007/3-540-45661-9_21",
+    "catalogId": "CL14495",
+    "checkedUtc": "2026-12-23",
+    "note": "Studies how compressing data before encrypting it lets the length of the ciphertext leak information about the plaintext: the compress-then-encrypt seam that Exhibit 4 uses to recover a session secret from lengths alone."
+  },
+  {
+    "label": "Composing signatures with public-key encryption",
+    "citation": "Jee Hea An, Yevgeniy Dodis, Tal Rabin. On the Security of Joint Signature and Encryption. Advances in Cryptology – EUROCRYPT 2002, LNCS 2332, Springer, 2002, pp. 83-107.",
+    "doi": "10.1007/3-540-46035-7_6",
+    "catalogId": "EP2002-0046",
+    "checkedUtc": "2026-12-23",
+    "note": "Defines the security of joint signature and encryption against outsiders and against legal users of the system, and shows that encrypt-then-sign and sign-then-encrypt are both secure composition methods in the public-key setting: the paper Exhibit 7 cites when it says its attacks concern the naive protocols shown, not every construction using either order."
+  },
+  {
     "doi": "10.17487/RFC7366",
     "citation": "P. Gutmann. Encrypt-then-MAC for Transport Layer Security (TLS) and Datagram Transport Layer Security (DTLS). RFC 7366, 2014.",
     "catalogId": null,

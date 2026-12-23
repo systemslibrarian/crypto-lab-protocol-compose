@@ -98,16 +98,6 @@ npm install
 npm run dev
 ```
 
-## Related Demos
-- [Iron Letter](https://systemslibrarian.github.io/crypto-lab-iron-letter/) — the ECIES pattern used in Exhibit 7.
-- [HPKE Envelope](https://systemslibrarian.github.io/crypto-lab-hpke-envelope/) — modern context binding.
-- [Vector Gate](https://systemslibrarian.github.io/crypto-lab-vector-gate/) — signature acceptance boundaries.
-- [crypto-lab-padding-oracle](https://systemslibrarian.github.io/crypto-lab-padding-oracle/) — the Vaudenay AES-CBC PKCS#7 padding oracle that MAC-then-Encrypt exposes.
-- [crypto-lab-aes-modes](https://systemslibrarian.github.io/crypto-lab-aes-modes/) — AES-GCM and CBC modes, the building blocks composed here.
-- [crypto-lab-nonce-guard](https://systemslibrarian.github.io/crypto-lab-nonce-guard/) — AES-GCM nonce-reuse pitfalls in the AEAD that replaces CBC composition.
-- [crypto-lab-timing-oracle](https://systemslibrarian.github.io/crypto-lab-timing-oracle/) — the timing side-channels behind Lucky Thirteen and HMAC comparison leaks.
-- [crypto-lab-mac-race](https://systemslibrarian.github.io/crypto-lab-mac-race/) — HMAC, CMAC, Poly1305, and GHASH, the authenticators these compositions rely on.
-
 ## Development
 
 Exhibit 7 verification and catalog handoff: [extension-handoff.md](extension-handoff.md).
@@ -149,6 +139,13 @@ npm run test:challenge-mutations  # proves that the Challenge tests notice a bro
 
 <!-- BEGIN GENERATED FURTHER READING -->
 
+The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.
+
+- **Generic composition of encryption and a MAC.** Mihir Bellare, Chanathip Namprempre. Authenticated Encryption: Relations among Notions and Analysis of the Generic Composition Paradigm. Advances in Cryptology – ASIACRYPT 2000, LNCS 1976, Springer, 2000, pp. 531-545. [doi:10.1007/3-540-44448-3_41](https://doi.org/10.1007/3-540-44448-3_41). Relates the notions of authenticated encryption and analyses the generic ways of building it from an encryption scheme and a MAC, among them the Encrypt-and-MAC, MAC-then-Encrypt and Encrypt-then-MAC orders that Exhibit 1 seals side by side and that the Challenge's two games compare.
+- **Padding-oracle attack on CBC.** Serge Vaudenay. Security Flaws Induced by CBC Padding — Applications to SSL, IPSEC, WTLS... Advances in Cryptology – EUROCRYPT 2002, LNCS 2332, Springer, 2002, pp. 534-545. [doi:10.1007/3-540-46035-7_35](https://doi.org/10.1007/3-540-46035-7_35). Shows that a receiver whose acknowledgment or error message reveals whether a chosen CBC ciphertext decrypts to a valid format allows an efficient side-channel attack, with applications to SSL/TLS, IPsec and WTLS: the padding oracle that Exhibit 2 runs against MAC-then-Encrypt and that the Challenge's first game asks you to write.
+- **Lucky Thirteen timing attack on TLS.** Nadhem J. AlFardan, Kenneth G. Paterson. Lucky Thirteen: Breaking the TLS and DTLS Record Protocols. 2013 IEEE Symposium on Security and Privacy, 2013, pp. 526-540. [doi:10.1109/sp.2013.42](https://doi.org/10.1109/sp.2013.42). Recovers plaintext from TLS and DTLS records through a timing analysis of decryption processing, with experiments against implementations including OpenSSL: the CBC record timing attack that the page's opening names and that Exhibit 3 sets apart from its comparison-work model.
+- **Compression leaks plaintext through length.** John Kelsey. Compression and Information Leakage of Plaintext. Fast Software Encryption (FSE 2002), LNCS 2365, Springer, 2002, pp. 263-276. [doi:10.1007/3-540-45661-9_21](https://doi.org/10.1007/3-540-45661-9_21). Studies how compressing data before encrypting it lets the length of the ciphertext leak information about the plaintext: the compress-then-encrypt seam that Exhibit 4 uses to recover a session secret from lengths alone.
+- **Composing signatures with public-key encryption.** Jee Hea An, Yevgeniy Dodis, Tal Rabin. On the Security of Joint Signature and Encryption. Advances in Cryptology – EUROCRYPT 2002, LNCS 2332, Springer, 2002, pp. 83-107. [doi:10.1007/3-540-46035-7_6](https://doi.org/10.1007/3-540-46035-7_6). Defines the security of joint signature and encryption against outsiders and against legal users of the system, and shows that encrypt-then-sign and sign-then-encrypt are both secure composition methods in the public-key setting: the paper Exhibit 7 cites when it says its attacks concern the naive protocols shown, not every construction using either order.
 - **Encrypt-then-MAC protocol profile.** P. Gutmann. Encrypt-then-MAC for Transport Layer Security (TLS) and Datagram Transport Layer Security (DTLS). RFC 7366, 2014. [doi:10.17487/RFC7366](https://doi.org/10.17487/RFC7366). The published TLS and DTLS composition profile already referenced by the lesson.
 - **HMAC construction.** H. Krawczyk, M. Bellare, R. Canetti. HMAC: Keyed-Hashing for Message Authentication. RFC 2104, 1997. [doi:10.17487/RFC2104](https://doi.org/10.17487/RFC2104). The keyed-hash authentication specification.
 - **GCM specification.** Morris J. Dworkin. Recommendation for Block Cipher Modes of Operation: Galois/Counter Mode (GCM) and GMAC. NIST SP 800-38D, 2007. [doi:10.6028/NIST.SP.800-38D](https://doi.org/10.6028/NIST.SP.800-38D). The authenticated-encryption specification for the GCM component.
@@ -156,3 +153,16 @@ npm run test:challenge-mutations  # proves that the Challenge tests notice a bro
 <!-- END GENERATED FURTHER READING -->
 
 The page and this list share `src/reading.json`. Run `npm run reading:write` in the application directory after editing it; the build runs `npm run reading:check`. [The verification record](docs/doi-verification.json) records bibliographic metadata and editions. Existing cryptographic code and dated research claims are unchanged.
+
+## Related demos
+
+<!-- BEGIN GENERATED RELATED DEMOS -->
+
+- [Padding Oracle](https://systemslibrarian.github.io/crypto-lab-padding-oracle/)
+- [Timing Oracle](https://systemslibrarian.github.io/crypto-lab-timing-oracle/)
+- [Nonce Guard](https://systemslibrarian.github.io/crypto-lab-nonce-guard/)
+- [AES Modes](https://systemslibrarian.github.io/crypto-lab-aes-modes/)
+- [MAC Race](https://systemslibrarian.github.io/crypto-lab-mac-race/)
+- [Iron Letter](https://systemslibrarian.github.io/crypto-lab-iron-letter/)
+
+<!-- END GENERATED RELATED DEMOS -->

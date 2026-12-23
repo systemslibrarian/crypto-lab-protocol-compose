@@ -61,6 +61,85 @@
       "officialSource": "https://csrc.nist.gov/pubs/sp/800/38/d/final",
       "crossrefSource": "https://api.crossref.org/works/10.6028/NIST.SP.800-38D",
       "note": "Crossref splits title/subtitle and omits the slash in GaloisCounter; the visible title follows the official NIST publication title."
+    },
+    {
+      "catalogId": "CL615",
+      "doi": "10.1007/3-540-44448-3_41",
+      "title": "Authenticated Encryption: Relations among Notions and Analysis of the Generic Composition Paradigm",
+      "authors": [
+        "Mihir Bellare",
+        "Chanathip Namprempre"
+      ],
+      "year": "2000",
+      "venue": "Advances in Cryptology — ASIACRYPT 2000",
+      "publisher": "Springer Science+Business Media",
+      "pages": "531-545",
+      "citation": "Mihir Bellare, Chanathip Namprempre. Authenticated Encryption: Relations among Notions and Analysis of the Generic Composition Paradigm. Advances in Cryptology – ASIACRYPT 2000, LNCS 1976, Springer, 2000, pp. 531-545.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/3-540-44448-3_41",
+      "checkedUtc": "2026-12-23"
+    },
+    {
+      "catalogId": "CL18840",
+      "doi": "10.1007/3-540-46035-7_35",
+      "title": "Security Flaws Induced by CBC Padding — Applications to SSL, IPSEC, WTLS...",
+      "authors": [
+        "Serge Vaudenay"
+      ],
+      "year": "2002",
+      "venue": "Advances in Cryptology — EUROCRYPT 2002",
+      "publisher": "Springer Science+Business Media",
+      "pages": "534-545",
+      "citation": "Serge Vaudenay. Security Flaws Induced by CBC Padding — Applications to SSL, IPSEC, WTLS... Advances in Cryptology – EUROCRYPT 2002, LNCS 2332, Springer, 2002, pp. 534-545.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/3-540-46035-7_35",
+      "checkedUtc": "2026-12-23"
+    },
+    {
+      "catalogId": "CL18460",
+      "doi": "10.1109/sp.2013.42",
+      "title": "Lucky Thirteen: Breaking the TLS and DTLS Record Protocols",
+      "authors": [
+        "Nadhem J. AlFardan",
+        "Kenneth G. Paterson"
+      ],
+      "year": "2013",
+      "venue": "2013 IEEE Symposium on Security and Privacy",
+      "publisher": "IEEE Computer Society",
+      "pages": "526-540",
+      "citation": "Nadhem J. AlFardan, Kenneth G. Paterson. Lucky Thirteen: Breaking the TLS and DTLS Record Protocols. 2013 IEEE Symposium on Security and Privacy, 2013, pp. 526-540.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1109/sp.2013.42",
+      "checkedUtc": "2026-12-23"
+    },
+    {
+      "catalogId": "CL14495",
+      "doi": "10.1007/3-540-45661-9_21",
+      "title": "Compression and Information Leakage of Plaintext",
+      "authors": [
+        "John M. Kelsey"
+      ],
+      "year": "2002",
+      "venue": "Fast Software Encryption (FSE 2002)",
+      "publisher": "Springer Science+Business Media",
+      "pages": "263-276",
+      "citation": "John Kelsey. Compression and Information Leakage of Plaintext. Fast Software Encryption (FSE 2002), LNCS 2365, Springer, 2002, pp. 263-276.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/3-540-45661-9_21",
+      "checkedUtc": "2026-12-23"
+    },
+    {
+      "catalogId": "EP2002-0046",
+      "doi": "10.1007/3-540-46035-7_6",
+      "title": "On the Security of Joint Signature and Encryption",
+      "authors": [
+        "Jee Hea An",
+        "Yevgeniy Dodis",
+        "Tal Rabin"
+      ],
+      "year": "2002",
+      "venue": "Advances in Cryptology — EUROCRYPT 2002",
+      "publisher": "Springer Science+Business Media",
+      "pages": "83-107",
+      "citation": "Jee Hea An, Yevgeniy Dodis, Tal Rabin. On the Security of Joint Signature and Encryption. Advances in Cryptology – EUROCRYPT 2002, LNCS 2332, Springer, 2002, pp. 83-107.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/3-540-46035-7_6",
+      "checkedUtc": "2026-12-23"
     }
   ]
 }
