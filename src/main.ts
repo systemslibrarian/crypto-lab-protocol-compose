@@ -456,10 +456,14 @@ app.addEventListener('click', (event) => {
 // reaches the line just under the sticky Crypto Lab bar. Above the first exhibit the mark stays put.
 const stripLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('nav.exhibit-strip a.exhibit-strip-item'));
 const stripTargets = stripLinks.map((link) => document.getElementById(link.hash.slice(1)));
+// Let native fragment navigation focus each heading without adding a Tab stop.
+stripTargets.forEach((target) => target?.setAttribute('tabindex', '-1'));
 function markCurrentExhibit(): void {
   let current = -1;
   stripTargets.forEach((target, i) => {
-    if (target && target.getBoundingClientRect().top <= 100) current = i;
+    if (!target) return;
+    const landingOffset = parseFloat(getComputedStyle(target).scrollMarginTop);
+    if (target.getBoundingClientRect().top <= landingOffset + 1) current = i;
   });
   if (current < 0) return;
   stripLinks.forEach((link, i) => {
@@ -469,6 +473,7 @@ function markCurrentExhibit(): void {
 }
 markCurrentExhibit();
 window.addEventListener('scroll', markCurrentExhibit, { passive: true });
+window.addEventListener('resize', markCurrentExhibit);
 
 // ---------------------------------------------------------------------------
 // Shareable deep-link state. Every persisted control maps to one short query
