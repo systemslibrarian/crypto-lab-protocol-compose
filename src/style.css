@@ -1026,6 +1026,7 @@ button:disabled {
 #sc-parties code { font-size: .85rem; overflow-wrap: anywhere; }
 #sc-mode label { display: flex; align-items: center; gap: .6rem; min-height: 44px; }
 #sc-mode input { width: 20px; height: 20px; flex: 0 0 20px; }
+#sc-message-value { white-space: pre-wrap; overflow-wrap: anywhere; }
 #sc-trace { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 32rem; overflow: auto; }
 #sc-negative { border: 2px solid var(--danger); padding: .8rem; }
 #sc-conclusion .badge { white-space: normal; }
