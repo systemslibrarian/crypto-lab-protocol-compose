@@ -5,7 +5,7 @@
     "doi": "10.1007/3-540-44448-3_41",
     "catalogId": "CL615",
     "checkedUtc": "2026-12-23",
-    "note": "Relates the notions of authenticated encryption and analyses the generic ways of building it from an encryption scheme and a MAC, among them the Encrypt-and-MAC, MAC-then-Encrypt and Encrypt-then-MAC orders that Exhibit 1 seals side by side and that the Challenge's two games compare."
+    "note": "Relates notions of authenticated encryption and analyses the generic composition paradigm, which builds it from a symmetric encryption scheme and a message authentication code: the design question behind the three CBC/HMAC orders that Exhibit 1 seals side by side and the two that the Challenge's games compare."
   },
   {
     "label": "Padding-oracle attack on CBC",
@@ -21,7 +21,7 @@
     "doi": "10.1109/sp.2013.42",
     "catalogId": "CL18460",
     "checkedUtc": "2026-12-23",
-    "note": "Recovers plaintext from TLS and DTLS records through a timing analysis of decryption processing, with experiments against implementations including OpenSSL: the CBC record timing attack that the page's opening names and that Exhibit 3 sets apart from its comparison-work model."
+    "note": "Recovers plaintext from TLS and DTLS records through a timing analysis of decryption processing, with experiments against implementations including OpenSSL: the record-processing timing attack that the page's opening names and that Exhibit 3 sets apart from its comparison-work model."
   },
   {
     "label": "Compression leaks plaintext through length",
