@@ -51,24 +51,6 @@ body {
   -webkit-text-size-adjust: 100%;
 }
 
-.skip-link {
-  position: absolute;
-  left: -10000px;
-  top: auto;
-  z-index: 100;
-}
-
-.skip-link:focus-visible {
-  left: 1rem;
-  top: 1rem;
-  background: var(--panel);
-  color: var(--text);
-  padding: 0.6rem 1rem;
-  border: 2px solid var(--line);
-  border-radius: 0.5rem;
-  font-weight: 600;
-}
-
 .sr-only {
   position: absolute;
   width: 1px;

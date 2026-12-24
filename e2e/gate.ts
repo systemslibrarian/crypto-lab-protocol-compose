@@ -837,24 +837,16 @@ async function openExplainer(page: Page, index: number): Promise<void> {
 export async function driveAllStates(page: Page, theme: string): Promise<void> {
   const scanAt = (s: string): Promise<void> => scan(page, `${theme} / ${s}`);
 
-  await scanAt('first paint, Exhibit 1 auto-sealed and Exhibit 6 auto-scored');
+  await scanAt('first paint, Exhibit 1 auto-sealed and Exhibit 6 awaiting evaluation');
 
-  // ── Both skip links, focused ──────────────────────────────────────────────
-  // Two exist: the shared bar's `.cl-skip-link` (revealed by moving `top` from
-  // -3rem to 0) and the lab's own `.skip-link` (revealed by moving `left` from
-  // -10000px to 1rem, and only on `:focus-visible`). A keyboard Tab is the only
-  // thing that produces either rendering.
+  // Measure the shared skip link in the visible state a keyboard user sees.
   await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur?.());
   await page.keyboard.press('Tab');
   await expect(page.locator('a.cl-skip-link')).toBeFocused();
   await scanAt('shared skip link focused');
-  // Four more: the bar's brand link, its Menu and GitHub links, and then the
-  // lab's own skip link, which is the first thing inside `#app`. It used to be
-  // five — the bar's theme toggle sat between them until dark became the only
-  // theme and the toggle was removed.
-  for (let i = 0; i < 4; i += 1) await page.keyboard.press('Tab');
-  await expect(page.locator('#app a.skip-link')).toBeFocused();
-  await scanAt('lab skip link focused');
+  await expect(page.getByRole('link', { name: /^Skip to (main )?content$/i })).toHaveCount(1);
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('main')).toBeFocused();
   await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur?.());
 
   // ── Exhibit 1 — the four orders ───────────────────────────────────────────

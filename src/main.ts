@@ -70,7 +70,6 @@ if (!app) {
 }
 
 app.innerHTML = `
-  <a class="skip-link" href="#main-content">Skip to main content</a>
   <div class="page">
     <header class="cl-hero" role="banner">
       <div class="cl-hero-main">
