@@ -122,7 +122,7 @@ npm run test:challenge-mutations  # proves that the Challenge tests notice a bro
 
 - **85 unit tests**, 10 of them for the Challenge. They reproduce records made with the OpenSSL
   command line and the HMAC-SHA-256 example of RFC 4231, test case 2.
-- **16 tests for the Python kit**, which has its own Python version of both receivers.
+- **23 tests for the Python kit**, which has its own Python version of both receivers.
 - **70 browser tests**, 16 of them for the Challenge. They run real Python in the page, and the
   accessibility gate scans the panel after a finished run and after an error.
 - **59 deliberate mistakes** in the rules of the Challenge, applied one at a time. Each one

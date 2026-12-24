@@ -73,6 +73,10 @@ The receiver never shows you a plaintext.
 `run_game.py` prints what happened in each game, then your success rate with a 95% interval.
 Add `--trials 20` to play more games.
 
+As on the page, your program runs in its own Python process and gets only the methods of the oracle.
+The secret values stay in the other process. Your program may use 4 seconds for each game. An error, a
+broken rule or more time than that ends the whole run, and the stopped game is not a win and not a loss.
+
 ## What is in the kit
 
 - `starters/`: the program for you to finish (the same file twice, once for each exercise).
@@ -80,6 +84,7 @@ Add `--trials 20` to play more games.
 - `oracle.py`: the two receivers and the rules of the game. It follows the lab's `sealMtE`,
   `openMtE`, `sealEtM` and `openEtM`.
 - `run_game.py`: plays the games and counts the wins.
+- `labkit/separate_process.py`: runs your program in its own process.
 - `labkit/`: a small AES-256 in plain Python and helper functions. You do not need to read it.
 - `tests/` and `fixtures/`: checks for the kit itself. The fixture holds records that the
   OpenSSL command line made, and published AES and HMAC test vectors. Run the checks with
