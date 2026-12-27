@@ -803,6 +803,38 @@ test('the checklist waits for evaluation and discards invalid shared options', a
   expect(violations).toEqual([]);
 });
 
+test('conflicting checklist links retire evidence and require explicit confirmation', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 850 });
+  await page.goto('./#ca=yes');
+  const button = page.locator('#chk-run');
+  const output = page.locator('#chk-output');
+  await button.press('Enter');
+  await expect(output).toContainText('AEAD selected');
+
+  await page.evaluate(() => { location.hash = 'ca=yes&ca=no&co=mte&ce=no&a=classroom-draft'; });
+  await expect(output).toContainText('Its checklist settings were ignored');
+  await expect(output.locator('.badge')).toHaveCount(0);
+  await expect(page.locator('#chk-aead')).toHaveValue('yes');
+  await expect(page.locator('#chk-order')).toHaveValue('etm');
+  expect(new URL(page.url()).hash).not.toMatch(/(?:ca=|co=|ce=|classroom-draft)/);
+  await expect(button).toHaveText('Use displayed settings');
+  const { violations } = await new AxeBuilder({ page }).include('section[aria-labelledby="ex6-title"]')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(violations).toEqual([]);
+
+  await page.locator('#chk-aead').selectOption('no');
+  await button.press('Enter');
+  await expect(button).toBeFocused();
+  await expect(button).toHaveText('Evaluate this design');
+  await expect(output.locator('.badge')).toHaveCount(0);
+  await button.press('Enter');
+  await expect(output).toContainText('Authenticates before decrypting');
+
+  await page.goto('./#co=etm&co=eam&ca=no');
+  await expect(button).toHaveText('Use displayed settings');
+  await expect(output.locator('.badge')).toHaveCount(0);
+});
+
 test('the classroom cards distinguish CBC unpredictability from GCM uniqueness', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 900 });
   await page.goto('./');

@@ -488,6 +488,11 @@ const STATE_FIELDS: ReadonlyArray<readonly [key: string, selector: string]> = [
 ];
 
 let applyingState = false;
+let checklistLinkConflict = false;
+
+function isChecklistField(key: string): boolean {
+  return key === 'ca' || key === 'ce' || key === 'co';
+}
 
 function writeState(): void {
   if (applyingState) {
@@ -495,6 +500,7 @@ function writeState(): void {
   }
   const params = new URLSearchParams();
   for (const [key, selector] of STATE_FIELDS) {
+    if (checklistLinkConflict && isChecklistField(key)) continue;
     const el = document.querySelector<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>(selector);
     if (el && el.value !== '') {
       params.set(key, el.value);
@@ -509,8 +515,15 @@ function applyStateFromUrl(): void {
   const hasSettings = STATE_FIELDS.some(([key]) => params.has(key));
   const hasLegacyMessage = ['a', 'b', 'omsg'].some(key => params.has(key));
   if (!hasSettings && !hasLegacyMessage) return;
+  const checklistFields = STATE_FIELDS.filter(([key]) => isChecklistField(key));
+  const containsChecklist = checklistFields.some(([key]) => params.has(key));
+  const hadConflict = checklistLinkConflict;
+  if (containsChecklist) {
+    checklistLinkConflict = checklistFields.some(([key]) => new Set(params.getAll(key)).size > 1);
+  }
   applyingState = true;
   for (const [key, selector] of STATE_FIELDS) {
+    if (checklistLinkConflict && isChecklistField(key)) continue;
     const value = params.get(key);
     const select = document.querySelector<HTMLSelectElement>(selector);
     if (select && value !== null && value !== select.value &&
@@ -522,6 +535,9 @@ function applyStateFromUrl(): void {
   }
   applyingState = false;
   writeState();
+  if (checklistLinkConflict || hadConflict) {
+    showChecklistLinkStatus();
+  }
 }
 
 // Keep the URL fresh as controls change, so the address bar is always shareable.
@@ -1355,17 +1371,32 @@ const chkEtm = document.querySelector<HTMLSelectElement>('#chk-etm');
 const chkOrder = document.querySelector<HTMLSelectElement>('#chk-order');
 const chkOutput = document.querySelector<HTMLElement>('#chk-output');
 
+function showChecklistLinkStatus(): void {
+  if (!chkRun || !chkOutput) return;
+  chkRun.textContent = checklistLinkConflict ? 'Use displayed settings' : 'Evaluate this design';
+  chkOutput.textContent = checklistLinkConflict
+    ? 'The link supplied conflicting values for a checklist setting. Its checklist settings were ignored. Review the displayed choices, then select Use displayed settings before evaluating.'
+    : 'Evaluate the displayed design to see a fresh result.';
+}
+
 if (chkRun && chkAead && chkEtm && chkOrder && chkOutput) {
   for (const sel of [chkAead, chkEtm, chkOrder]) {
     sel.addEventListener('change', () => {
       const usesAead = chkAead.value === 'yes';
       chkEtm.disabled = usesAead;
       chkOrder.disabled = usesAead;
+      if (checklistLinkConflict) return;
       if (usesAead && sel !== chkAead) return;
       chkOutput.textContent = 'Selections changed. Evaluate this design to see a fresh result.';
     });
   }
   chkRun.addEventListener('click', () => {
+    if (checklistLinkConflict) {
+      checklistLinkConflict = false;
+      writeState();
+      showChecklistLinkStatus();
+      return;
+    }
     writeState();
     const usesAead = chkAead.value === 'yes';
     const usesEtm = chkEtm.value === 'yes';
