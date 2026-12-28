@@ -196,7 +196,7 @@ app.innerHTML = `
       <h2 id="spectrum-title">The three composition orders and the AEAD alternative</h2>
       <ol class="spectrum-list">
         <li><span class="spectrum-tag spectrum-danger">MtE</span> decrypts before verifying. Distinguishable padding failures can expose an oracle (Exhibit 2).</li>
-        <li><span class="spectrum-tag spectrum-warn">E&amp;M</span> leaks message <strong>equality</strong> (Exhibit 1, the tags that snapped equal).</li>
+        <li><span class="spectrum-tag spectrum-warn">E&amp;M</span> exposes repeated <strong>MAC inputs</strong> in the classroom’s plaintext-only example (Exhibit 1).</li>
         <li><span class="spectrum-tag spectrum-safe">EtM</span> verifies before decrypting. A protocol must authenticate the IV, ciphertext and record context and use a constant-time tag check.</li>
         <li><span class="spectrum-tag spectrum-safe">AEAD</span> <strong>handles composition order</strong> — nonce allocation, context and replay policy still belong to the protocol.</li>
       </ol>
@@ -639,7 +639,7 @@ async function runExhibit1(
     ${eamTagRepeats
       ? badge('danger', sameMessage ? 'Identical tags: equal message bytes repeat this tag under the same key' : 'The tags match for different message bytes')
       : badge('observed', 'The tags differ in this pair')}
-    <p class="note">Visible ciphertext lengths in bytes: A = ${eamA.ciphertext.length}, B = ${eamB.ciphertext.length}. This excludes the IV and tag. The verifier needs the plaintext to check its tag.</p>
+    <p class="note">Visible ciphertext lengths in bytes: A = ${eamA.ciphertext.length}, B = ${eamB.ciphertext.length}. This excludes the IV and tag. The verifier needs the plaintext to check its tag. The classroom tag covers the plaintext bytes alone. SSH’s original record format also authenticates the packet sequence number and framing, so equal SSH payloads can have different MAC inputs. See <a href="https://www.rfc-editor.org/rfc/rfc4253.html#section-6.4">RFC 4253 §6.4</a>.</p>
   `);
 
   const aeadIvRepeats = toHex(aeadA.iv) === toHex(aeadB.iv);
@@ -1425,7 +1425,7 @@ if (chkRun && chkAead && chkEtm && chkOrder && chkOutput) {
     } else if (order === 'eam') {
       kind = 'danger';
       verdict = 'Vulnerable — Encrypt-and-MAC';
-      reason = 'MACing the plaintext reveals repeated messages under the same MAC key (Exhibit 1) and still forces decrypt-before-verify. Not recommended for new designs.';
+      reason = 'This plaintext-only MAC reveals repeated messages under the same MAC key (Exhibit 1). When a protocol also authenticates record context, equal payloads can have different MAC inputs. Checking a plaintext MAC still requires the decrypted plaintext.';
     } else {
       kind = 'warn';
       verdict = 'Decrypts before authenticating';

@@ -20,12 +20,22 @@ test('full comparison bytes are available beyond the previews', async ({ page })
   expect((await card.locator('.repeat code').first().innerText()).slice(7, -1))
     .toBe(a.slice(-64, -32));
   await expect(card).toContainText('Identical tags');
+  await expect(card).toContainText('The classroom tag covers the plaintext bytes alone.');
+  await expect(card).toContainText('SSH’s original record format also authenticates the packet sequence number and framing');
+  await expect(card.getByRole('link', { name: 'RFC 4253 §6.4' })).toHaveAttribute('href',
+    'https://www.rfc-editor.org/rfc/rfc4253.html#section-6.4');
   const scan = await new AxeBuilder({ page }).include('#ex1-eam')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(scan.violations).toEqual([]);
   expect(await card.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
   await page.locator('#ex1-b').fill('A different classroom message');
   await expect(disclosure).toHaveCount(0);
+
+  await page.selectOption('#chk-aead', 'no');
+  await page.selectOption('#chk-etm', 'no');
+  await page.selectOption('#chk-order', 'eam');
+  await page.locator('#chk-run').press('Enter');
+  await expect(page.locator('#chk-output')).toContainText('equal payloads can have different MAC inputs');
 });
 
 test('the padding-oracle introduction names the distinguishable verifier signal', async ({ page }) => {
